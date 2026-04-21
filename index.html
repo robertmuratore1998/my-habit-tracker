@@ -1,0 +1,3166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>✨ ALevelUpLog</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0d0d1a;
+    --card: #16162a;
+    --card2: #1e1e38;
+    --purple: #9b59f5;
+    --purple-light: #c49dff;
+    --gold: #f5c542;
+    --red: #f55;
+    --green: #4cefa0;
+    --cyan: #4cf5e8;
+    --pink: #f54cc8;
+    --orange: #f5832e;
+    --text: #e8e8ff;
+    --muted: #888aaa;
+    --border: rgba(155,89,245,0.18);
+    --star-purple: #bf7fff;
+    --star-red: #ff5555;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Nunito', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Starfield background */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      radial-gradient(1px 1px at 10% 15%, rgba(255,255,255,0.5) 0%, transparent 100%),
+      radial-gradient(1px 1px at 30% 60%, rgba(255,255,255,0.4) 0%, transparent 100%),
+      radial-gradient(1px 1px at 55% 20%, rgba(255,255,255,0.6) 0%, transparent 100%),
+      radial-gradient(1px 1px at 75% 80%, rgba(255,255,255,0.3) 0%, transparent 100%),
+      radial-gradient(1px 1px at 90% 40%, rgba(255,255,255,0.5) 0%, transparent 100%),
+      radial-gradient(2px 2px at 20% 80%, rgba(196,157,255,0.4) 0%, transparent 100%),
+      radial-gradient(2px 2px at 65% 50%, rgba(196,157,255,0.3) 0%, transparent 100%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  header {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: rgba(13,13,26,0.92);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .logo {
+    font-family: 'Fredoka One', cursive;
+    font-size: 1.6rem;
+    background: linear-gradient(135deg, var(--purple-light), var(--cyan));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    letter-spacing: 1px;
+  }
+
+  .clock-display {
+    text-align: center;
+  }
+
+  .clock-time {
+    font-family: 'Fredoka One', cursive;
+    font-size: 2rem;
+    color: var(--cyan);
+    line-height: 1;
+    letter-spacing: 2px;
+  }
+
+  .clock-date {
+    font-size: 0.75rem;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+
+  .stars-total {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 3px;
+  }
+
+  .stars-total-label {
+    font-size: 0.7rem;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+
+  .stars-total-count {
+    font-family: 'Fredoka One', cursive;
+    font-size: 1.4rem;
+    color: var(--star-purple);
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  /* Tab nav */
+  .tab-nav {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    padding: 16px 24px 0;
+    position: relative;
+    z-index: 1;
+    scrollbar-width: none;
+  }
+  .tab-nav::-webkit-scrollbar { display: none; }
+
+  .tab-btn {
+    flex-shrink: 0;
+    background: var(--card);
+    border: 1.5px solid var(--border);
+    color: var(--muted);
+    padding: 8px 18px;
+    border-radius: 999px;
+    font-family: 'Nunito', sans-serif;
+    font-weight: 700;
+    font-size: 0.85rem;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .tab-btn:hover { color: var(--text); border-color: var(--purple); }
+  .tab-btn.active {
+    background: linear-gradient(135deg, var(--purple), #6b2fc7);
+    border-color: var(--purple);
+    color: #fff;
+    box-shadow: 0 0 16px rgba(155,89,245,0.4);
+  }
+
+  main {
+    padding: 20px 24px 40px;
+    position: relative;
+    z-index: 1;
+    max-width: 900px;
+    margin: 0 auto;
+  }
+
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; animation: fadeIn 0.3s ease; }
+
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+  /* Section headers */
+  .section-label {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 24px 0 12px;
+    font-family: 'Fredoka One', cursive;
+    font-size: 1.1rem;
+    color: var(--purple-light);
+  }
+  .section-label .pill {
+    background: var(--card2);
+    border: 1px solid var(--border);
+    padding: 2px 12px;
+    border-radius: 999px;
+    font-size: 0.72rem;
+    font-family: 'Nunito', sans-serif;
+    font-weight: 700;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+
+  /* Task cards */
+  .task-card {
+    background: var(--card);
+    border: 1.5px solid var(--border);
+    border-radius: 16px;
+    padding: 18px 20px;
+    margin-bottom: 12px;
+    transition: border-color 0.2s, transform 0.15s;
+    position: relative;
+    overflow: hidden;
+  }
+  .task-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: var(--accent-color, var(--purple));
+    opacity: 0.5;
+  }
+  .task-card:hover { border-color: rgba(155,89,245,0.4); transform: translateY(-1px); }
+  .task-card.completed { border-color: rgba(76,239,160,0.35); }
+  .task-card.completed::before { background: var(--green); opacity: 0.8; }
+  .task-card.failed { border-color: rgba(255,85,85,0.3); }
+
+  .task-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 10px;
+  }
+
+  .task-icon { font-size: 1.6rem; flex-shrink: 0; line-height: 1; }
+
+  .task-info { flex: 1; }
+  .task-title {
+    font-weight: 800;
+    font-size: 1rem;
+    margin-bottom: 3px;
+    line-height: 1.3;
+  }
+  .task-desc {
+    font-size: 0.8rem;
+    color: var(--muted);
+    line-height: 1.4;
+  }
+
+  .task-reward {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 2px;
+    flex-shrink: 0;
+  }
+  .reward-yes, .reward-no {
+    font-size: 0.72rem;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 3px;
+    white-space: nowrap;
+  }
+  .reward-yes { color: var(--star-purple); }
+  .reward-no { color: #ff8888; }
+
+  /* Progress bar */
+  .task-progress {
+    margin-bottom: 12px;
+  }
+  .progress-row {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.72rem;
+    color: var(--muted);
+    margin-bottom: 5px;
+  }
+  .progress-bar {
+    height: 6px;
+    background: rgba(255,255,255,0.08);
+    border-radius: 999px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, var(--purple), var(--cyan));
+    transition: width 0.6s cubic-bezier(.4,2,.6,1);
+  }
+
+  /* Action buttons */
+  .task-actions {
+    display: flex;
+    gap: 8px;
+  }
+  .btn-yes, .btn-no, .btn-done {
+    flex: 1;
+    padding: 9px 0;
+    border-radius: 10px;
+    border: none;
+    font-family: 'Nunito', sans-serif;
+    font-weight: 800;
+    font-size: 0.85rem;
+    cursor: pointer;
+    transition: all 0.18s;
+  }
+  .btn-yes {
+    background: linear-gradient(135deg, #7b2ff5, #9b59f5);
+    color: #fff;
+  }
+  .btn-yes:hover { filter: brightness(1.15); transform: scale(1.02); }
+  .btn-no {
+    background: rgba(255,85,85,0.13);
+    border: 1.5px solid rgba(255,85,85,0.3);
+    color: #ff9999;
+  }
+  .btn-no:hover { background: rgba(255,85,85,0.22); }
+  .btn-done {
+    background: rgba(76,239,160,0.1);
+    border: 1.5px solid rgba(76,239,160,0.35);
+    color: var(--green);
+    cursor: default;
+  }
+  .btn-failed {
+    background: rgba(255,85,85,0.1);
+    border: 1.5px solid rgba(255,85,85,0.3);
+    color: var(--red);
+    cursor: default;
+  }
+
+  /* Stars display */
+  .stars-earned {
+    display: inline-flex;
+    gap: 2px;
+    font-size: 1rem;
+  }
+  .star { display: inline-block; animation: starPop 0.35s cubic-bezier(.4,2,.6,1) backwards; }
+  @keyframes starPop {
+    from { transform: scale(0) rotate(-30deg); opacity: 0; }
+    to { transform: scale(1) rotate(0); opacity: 1; }
+  }
+
+  /* Summary widget */
+  .summary-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+    gap: 12px;
+    margin-bottom: 24px;
+  }
+  .summary-card {
+    background: var(--card);
+    border: 1.5px solid var(--border);
+    border-radius: 14px;
+    padding: 16px;
+    text-align: center;
+  }
+  .summary-num {
+    font-family: 'Fredoka One', cursive;
+    font-size: 2rem;
+    line-height: 1;
+  }
+  .summary-lbl { font-size: 0.72rem; color: var(--muted); margin-top: 4px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; }
+
+  /* Modal / popup */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.7);
+    z-index: 200;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    backdrop-filter: blur(6px);
+    animation: fadeIn 0.2s ease;
+  }
+  .modal {
+    background: var(--card2);
+    border: 1.5px solid var(--border);
+    border-radius: 20px;
+    padding: 30px;
+    max-width: 400px;
+    width: 90%;
+    text-align: center;
+    box-shadow: 0 0 60px rgba(155,89,245,0.25);
+    animation: modalPop 0.3s cubic-bezier(.4,2,.6,1);
+  }
+  @keyframes modalPop {
+    from { transform: scale(0.8) translateY(20px); opacity: 0; }
+    to { transform: none; opacity: 1; }
+  }
+  .modal-icon { font-size: 3rem; margin-bottom: 10px; }
+  .modal-title {
+    font-family: 'Fredoka One', cursive;
+    font-size: 1.4rem;
+    margin-bottom: 10px;
+    background: linear-gradient(135deg, var(--purple-light), var(--cyan));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .modal-question { font-size: 0.95rem; color: var(--text); line-height: 1.6; margin-bottom: 20px; }
+  .modal-actions { display: flex; gap: 10px; }
+  .modal-btn-yes {
+    flex: 1;
+    padding: 12px;
+    background: linear-gradient(135deg, #7b2ff5, #9b59f5);
+    color: #fff;
+    border: none;
+    border-radius: 12px;
+    font-family: 'Nunito', sans-serif;
+    font-weight: 800;
+    font-size: 1rem;
+    cursor: pointer;
+    transition: filter 0.15s;
+  }
+  .modal-btn-yes:hover { filter: brightness(1.15); }
+  .modal-btn-no {
+    flex: 1;
+    padding: 12px;
+    background: rgba(255,85,85,0.12);
+    color: #ff9999;
+    border: 1.5px solid rgba(255,85,85,0.35);
+    border-radius: 12px;
+    font-family: 'Nunito', sans-serif;
+    font-weight: 800;
+    font-size: 1rem;
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+  .modal-btn-no:hover { background: rgba(255,85,85,0.22); }
+
+  /* Reward popup */
+  .reward-popup {
+    position: fixed;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 300;
+    pointer-events: none;
+  }
+  .reward-burst {
+    background: var(--card2);
+    border: 2px solid var(--purple);
+    border-radius: 20px;
+    padding: 28px 36px;
+    text-align: center;
+    box-shadow: 0 0 80px rgba(155,89,245,0.5);
+    animation: burstIn 0.4s cubic-bezier(.4,2,.6,1) forwards, burstOut 0.4s ease 1.8s forwards;
+  }
+  .reward-burst.fail { border-color: var(--red); box-shadow: 0 0 60px rgba(255,85,85,0.3); }
+  @keyframes burstIn { from { transform: scale(0.5); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+  @keyframes burstOut { from { opacity: 1; } to { opacity: 0; transform: scale(1.05); } }
+  .reward-stars-big { font-size: 2.5rem; letter-spacing: 4px; margin-bottom: 6px; }
+  .reward-text { font-family: 'Fredoka One', cursive; font-size: 1.3rem; color: var(--purple-light); }
+  .reward-text.fail { color: #ff9999; }
+
+  /* Time badge */
+  .time-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    background: var(--card2);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 3px 10px;
+    font-size: 0.72rem;
+    color: var(--muted);
+    font-weight: 700;
+    margin-left: 8px;
+    vertical-align: middle;
+  }
+
+  .completed-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    background: rgba(76,239,160,0.1);
+    border: 1px solid rgba(76,239,160,0.3);
+    color: var(--green);
+    border-radius: 999px;
+    padding: 2px 10px;
+    font-size: 0.72rem;
+    font-weight: 800;
+  }
+
+  /* Leaderboard / streak */
+  .streak-bar {
+    display: flex;
+    gap: 4px;
+    flex-wrap: wrap;
+    margin-top: 8px;
+  }
+  .streak-dot {
+    width: 12px; height: 12px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.1);
+    border: 1px solid var(--border);
+  }
+  .streak-dot.filled { background: var(--purple); border-color: var(--purple-light); box-shadow: 0 0 6px rgba(155,89,245,0.5); }
+  .streak-dot.today { background: var(--cyan); border-color: var(--cyan); box-shadow: 0 0 8px rgba(76,245,232,0.6); }
+
+  /* Responsive */
+  @media (max-width: 500px) {
+    header { padding: 10px 14px; }
+    .clock-time { font-size: 1.5rem; }
+    main { padding: 14px 12px 40px; }
+    .task-card { padding: 14px; }
+  }
+
+  .empty-state {
+    text-align: center;
+    padding: 40px 20px;
+    color: var(--muted);
+    font-size: 0.9rem;
+  }
+  .empty-state .es-icon { font-size: 3rem; margin-bottom: 10px; }
+
+  /* ─── GARDEN ─────────────────────────────────────────────── */
+  .garden-tab-btn.active {
+    background: linear-gradient(135deg, #e0559b, #f54cc8);
+    border-color: #f54cc8;
+    box-shadow: 0 0 16px rgba(245,76,200,0.45);
+  }
+
+  .garden-quote {
+    font-family: 'Fredoka One', cursive;
+    font-size: 1.25rem;
+    text-align: center;
+    padding: 22px 20px 18px;
+    color: transparent;
+    background: linear-gradient(135deg, #f54cc8, #c49dff, #4cf5e8);
+    -webkit-background-clip: text;
+    background-clip: text;
+    letter-spacing: 0.5px;
+    line-height: 1.4;
+    position: relative;
+  }
+  .garden-quote::before, .garden-quote::after {
+    content: '✿';
+    color: rgba(245,76,200,0.4);
+    font-family: sans-serif;
+    margin: 0 8px;
+  }
+
+  .garden-exchange-card {
+    background: linear-gradient(135deg, rgba(245,76,200,0.08), rgba(155,89,245,0.08));
+    border: 1.5px solid rgba(245,76,200,0.25);
+    border-radius: 18px;
+    padding: 20px 22px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 16px;
+    margin-bottom: 4px;
+  }
+  .garden-exchange-left {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    flex: 1;
+    min-width: 200px;
+  }
+  .garden-exchange-icon {
+    font-size: 2rem;
+    background: rgba(245,76,200,0.12);
+    border: 1.5px solid rgba(245,76,200,0.25);
+    border-radius: 12px;
+    width: 52px; height: 52px;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+  .garden-exchange-title {
+    font-weight: 800;
+    font-size: 1rem;
+    margin-bottom: 4px;
+  }
+  .garden-exchange-sub {
+    font-size: 0.8rem;
+    color: var(--muted);
+  }
+  .garden-exchange-right {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 8px;
+  }
+  .garden-exchange-balance {
+    font-size: 0.8rem;
+    color: var(--star-purple);
+    font-weight: 700;
+  }
+  .btn-exchange {
+    background: linear-gradient(135deg, #c4359e, #f54cc8);
+    color: #fff;
+    border: none;
+    border-radius: 12px;
+    padding: 10px 20px;
+    font-family: 'Nunito', sans-serif;
+    font-weight: 800;
+    font-size: 0.9rem;
+    cursor: pointer;
+    transition: filter 0.18s, transform 0.15s;
+    box-shadow: 0 0 18px rgba(245,76,200,0.3);
+  }
+  .btn-exchange:hover { filter: brightness(1.15); transform: scale(1.03); }
+  .btn-exchange:disabled {
+    background: rgba(255,255,255,0.08);
+    color: var(--muted);
+    cursor: not-allowed;
+    box-shadow: none;
+    filter: none;
+    transform: none;
+  }
+
+  .garden-stats-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+  .garden-stat-box {
+    background: var(--card);
+    border: 1.5px solid var(--border);
+    border-radius: 14px;
+    padding: 14px;
+    text-align: center;
+  }
+  .garden-stat-num {
+    font-family: 'Fredoka One', cursive;
+    font-size: 1.8rem;
+    color: #f54cc8;
+    line-height: 1;
+  }
+  .garden-stat-lbl {
+    font-size: 0.7rem;
+    color: var(--muted);
+    margin-top: 4px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  .flower-legend {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+  .flower-legend-item {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 9px 12px;
+    font-size: 0.82rem;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    color: var(--text);
+  }
+  .flower-ct {
+    margin-left: auto;
+    background: rgba(245,76,200,0.15);
+    color: #f54cc8;
+    border-radius: 999px;
+    padding: 1px 8px;
+    font-size: 0.78rem;
+  }
+
+  .garden-grid {
+    background: linear-gradient(160deg, rgba(15,30,15,0.8), rgba(10,20,25,0.8));
+    border: 1.5px solid rgba(76,239,160,0.2);
+    border-radius: 18px;
+    padding: 22px;
+    min-height: 140px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: flex-start;
+    align-content: flex-start;
+  }
+  .garden-empty-state {
+    width: 100%;
+    text-align: center;
+    padding: 20px;
+  }
+  .garden-flower {
+    font-size: 2rem;
+    animation: flowerBloom 0.5s cubic-bezier(.4,2,.6,1) backwards;
+    cursor: default;
+    line-height: 1;
+    filter: drop-shadow(0 0 6px rgba(245,76,200,0.4));
+    transition: transform 0.2s;
+    title: attr(data-label);
+  }
+  .garden-flower:hover { transform: scale(1.25) rotate(5deg); }
+  @keyframes flowerBloom {
+    from { transform: scale(0) rotate(-20deg); opacity: 0; }
+    to { transform: scale(1) rotate(0); opacity: 1; }
+  }
+
+  /* ─── RESET BUTTON ────────────────────────────────────────── */
+  .btn-reset-global {
+    background: rgba(255,85,85,0.1);
+    border: 1.5px solid rgba(255,85,85,0.3);
+    color: #ff8888;
+    padding: 6px 14px;
+    border-radius: 999px;
+    font-family: 'Nunito', sans-serif;
+    font-weight: 800;
+    font-size: 0.75rem;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    transition: all 0.18s;
+    white-space: nowrap;
+  }
+  .btn-reset-global:hover {
+    background: rgba(255,85,85,0.22);
+    border-color: rgba(255,85,85,0.6);
+    color: #ffaaaa;
+    transform: scale(1.03);
+  }
+
+  /* Reset confirm modal */
+  .reset-modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.75);
+    z-index: 500;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    backdrop-filter: blur(8px);
+    animation: fadeIn 0.2s ease;
+  }
+  .reset-modal {
+    background: var(--card2);
+    border: 2px solid rgba(255,85,85,0.4);
+    border-radius: 22px;
+    padding: 34px 30px 28px;
+    max-width: 380px;
+    width: 90%;
+    text-align: center;
+    box-shadow: 0 0 60px rgba(255,85,85,0.2), 0 0 120px rgba(0,0,0,0.6);
+    animation: modalPop 0.3s cubic-bezier(.4,2,.6,1);
+  }
+  .reset-modal-icon {
+    font-size: 3.2rem;
+    margin-bottom: 12px;
+    animation: shake 0.5s ease 0.2s;
+  }
+  @keyframes shake {
+    0%,100% { transform: rotate(0); }
+    20% { transform: rotate(-8deg); }
+    40% { transform: rotate(8deg); }
+    60% { transform: rotate(-5deg); }
+    80% { transform: rotate(5deg); }
+  }
+  .reset-modal-title {
+    font-family: 'Fredoka One', cursive;
+    font-size: 1.4rem;
+    color: #ff8888;
+    margin-bottom: 10px;
+  }
+  .reset-modal-body {
+    font-size: 0.9rem;
+    color: var(--muted);
+    line-height: 1.6;
+    margin-bottom: 8px;
+  }
+  .reset-modal-warning {
+    background: rgba(255,85,85,0.08);
+    border: 1px solid rgba(255,85,85,0.2);
+    border-radius: 10px;
+    padding: 10px 14px;
+    font-size: 0.8rem;
+    color: #ffaaaa;
+    margin-bottom: 22px;
+    line-height: 1.5;
+  }
+  .reset-modal-warning strong { color: #ff8888; }
+  .reset-modal-actions {
+    display: flex;
+    gap: 10px;
+  }
+  .reset-btn-confirm {
+    flex: 1;
+    padding: 12px;
+    background: linear-gradient(135deg, #c0292e, #ff5555);
+    color: #fff;
+    border: none;
+    border-radius: 12px;
+    font-family: 'Nunito', sans-serif;
+    font-weight: 800;
+    font-size: 0.95rem;
+    cursor: pointer;
+    transition: filter 0.15s;
+    box-shadow: 0 0 18px rgba(255,85,85,0.3);
+  }
+  .reset-btn-confirm:hover { filter: brightness(1.12); }
+  .reset-btn-cancel {
+    flex: 1;
+    padding: 12px;
+    background: rgba(76,239,160,0.1);
+    border: 1.5px solid rgba(76,239,160,0.3);
+    color: var(--green);
+    border-radius: 12px;
+    font-family: 'Nunito', sans-serif;
+    font-weight: 800;
+    font-size: 0.95rem;
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+  .reset-btn-cancel:hover { background: rgba(76,239,160,0.2); }
+
+  /* ─── PROFILES ────────────────────────────────────────────── */
+  .profile-bar {
+    background: rgba(13,13,26,0.85);
+    border-bottom: 1px solid var(--border);
+    padding: 10px 24px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    position: relative;
+    z-index: 99;
+  }
+  .profile-bar-label {
+    font-size: 0.72rem;
+    color: var(--muted);
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    flex-shrink: 0;
+    margin-right: 4px;
+  }
+  .profile-chip {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--card);
+    border: 1.5px solid var(--border);
+    border-radius: 999px;
+    padding: 5px 12px 5px 8px;
+    cursor: pointer;
+    transition: all 0.18s;
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: var(--muted);
+    flex-shrink: 0;
+  }
+  .profile-chip:hover { border-color: var(--purple); color: var(--text); }
+  .profile-chip.active {
+    background: linear-gradient(135deg, rgba(155,89,245,0.2), rgba(107,47,199,0.2));
+    border-color: var(--purple);
+    color: var(--purple-light);
+    box-shadow: 0 0 12px rgba(155,89,245,0.25);
+  }
+  .profile-chip .profile-avatar {
+    width: 22px; height: 22px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.75rem;
+    font-weight: 800;
+    flex-shrink: 0;
+    line-height: 1;
+  }
+  .profile-chip.active .profile-avatar {
+    background: var(--purple);
+    color: #fff;
+  }
+  .profile-chip:not(.active) .profile-avatar {
+    background: rgba(255,255,255,0.08);
+    color: var(--muted);
+  }
+  .profile-edit-btn {
+    background: none;
+    border: none;
+    color: var(--muted);
+    cursor: pointer;
+    font-size: 0.7rem;
+    padding: 0 0 0 2px;
+    opacity: 0.6;
+    transition: opacity 0.15s;
+    line-height: 1;
+  }
+  .profile-edit-btn:hover { opacity: 1; }
+
+  /* Profile name modal */
+  .profile-name-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.72);
+    z-index: 600;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    backdrop-filter: blur(8px);
+    animation: fadeIn 0.2s ease;
+  }
+  .profile-name-modal {
+    background: var(--card2);
+    border: 1.5px solid var(--border);
+    border-radius: 20px;
+    padding: 30px 28px 26px;
+    max-width: 360px;
+    width: 90%;
+    text-align: center;
+    box-shadow: 0 0 60px rgba(155,89,245,0.2);
+    animation: modalPop 0.3s cubic-bezier(.4,2,.6,1);
+  }
+  .profile-name-modal .pn-icon { font-size: 2.6rem; margin-bottom: 10px; }
+  .profile-name-modal .pn-title {
+    font-family: 'Fredoka One', cursive;
+    font-size: 1.3rem;
+    color: var(--purple-light);
+    margin-bottom: 6px;
+  }
+  .profile-name-modal .pn-sub {
+    font-size: 0.8rem;
+    color: var(--muted);
+    margin-bottom: 18px;
+  }
+  .profile-name-input {
+    width: 100%;
+    background: rgba(255,255,255,0.05);
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    padding: 11px 14px;
+    color: var(--text);
+    font-family: 'Nunito', sans-serif;
+    font-size: 1rem;
+    font-weight: 700;
+    outline: none;
+    margin-bottom: 16px;
+    transition: border-color 0.2s;
+    text-align: center;
+  }
+  .profile-name-input:focus { border-color: var(--purple); }
+  .profile-name-actions { display: flex; gap: 10px; }
+  .pn-btn-save {
+    flex: 1;
+    padding: 11px;
+    background: linear-gradient(135deg, #7b2ff5, #9b59f5);
+    color: #fff;
+    border: none;
+    border-radius: 12px;
+    font-family: 'Nunito', sans-serif;
+    font-weight: 800;
+    font-size: 0.95rem;
+    cursor: pointer;
+    transition: filter 0.15s;
+  }
+  .pn-btn-save:hover { filter: brightness(1.12); }
+  .pn-btn-cancel {
+    flex: 1;
+    padding: 11px;
+    background: rgba(255,255,255,0.05);
+    border: 1.5px solid var(--border);
+    color: var(--muted);
+    border-radius: 12px;
+    font-family: 'Nunito', sans-serif;
+    font-weight: 800;
+    font-size: 0.95rem;
+    cursor: pointer;
+    transition: border-color 0.15s;
+  }
+  .pn-btn-cancel:hover { border-color: var(--purple); color: var(--text); }
+  .active-profile-display {
+    font-size: 0.78rem;
+    color: var(--purple-light);
+    font-weight: 800;
+    white-space: nowrap;
+    margin-left: auto;
+  }
+  .active-profile-display span { color: var(--muted); font-weight: 600; }
+
+
+  /* ─── STATS TAB ───────────────────────────────────────────── */
+  .stats-tab-btn.active {
+    background: linear-gradient(135deg, #1a6cf5, #4cf5e8);
+    border-color: #4cf5e8;
+    box-shadow: 0 0 16px rgba(76,245,232,0.35);
+  }
+  .stats-hero { margin-bottom: 0; }
+  .stats-hero-card {
+    background: var(--card);
+    border: 1.5px solid var(--border);
+    border-radius: 18px;
+    padding: 20px 16px 12px;
+    position: relative;
+    overflow: hidden;
+  }
+  .stats-hero-card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse at 50% 0%, rgba(155,89,245,0.07), transparent 70%);
+    pointer-events: none;
+  }
+  .stats-controls {
+    display: flex;
+    gap: 8px;
+    margin: 14px 0 16px;
+    flex-wrap: wrap;
+  }
+  .stats-range-btn {
+    padding: 6px 16px;
+    border-radius: 999px;
+    background: var(--card);
+    border: 1.5px solid var(--border);
+    color: var(--muted);
+    font-family: 'Nunito', sans-serif;
+    font-weight: 700;
+    font-size: 0.8rem;
+    cursor: pointer;
+    transition: all 0.18s;
+  }
+  .stats-range-btn:hover { border-color: var(--cyan); color: var(--text); }
+  .stats-range-btn.active {
+    background: rgba(76,245,232,0.12);
+    border-color: var(--cyan);
+    color: var(--cyan);
+  }
+  .stats-summary-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+    gap: 10px;
+    margin-bottom: 4px;
+  }
+  .stats-sum-card {
+    background: var(--card);
+    border: 1.5px solid var(--border);
+    border-radius: 14px;
+    padding: 14px 12px;
+    text-align: center;
+  }
+  .stats-sum-num {
+    font-family: 'Fredoka One', cursive;
+    font-size: 1.7rem;
+    line-height: 1;
+    margin-bottom: 4px;
+  }
+  .stats-sum-lbl { font-size: 0.68rem; color: var(--muted); font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; }
+  .stats-alltime-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+    gap: 10px;
+    margin-bottom: 8px;
+  }
+  .stats-alltime-card {
+    background: var(--card2);
+    border: 1.5px solid var(--border);
+    border-radius: 14px;
+    padding: 14px 12px;
+    text-align: center;
+  }
+  .stats-alltime-num {
+    font-family: 'Fredoka One', cursive;
+    font-size: 1.5rem;
+    line-height: 1;
+    margin-bottom: 4px;
+  }
+  .stats-alltime-lbl { font-size: 0.68rem; color: var(--muted); font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; }
+
+  /* ─── CALENDAR TAB ────────────────────────────────────────── */
+  .cal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 14px;
+    padding: 0 2px;
+  }
+  .cal-nav-btn {
+    background: var(--card);
+    border: 1.5px solid var(--border);
+    color: var(--text);
+    width: 36px; height: 36px;
+    border-radius: 10px;
+    font-size: 1rem;
+    cursor: pointer;
+    transition: all 0.15s;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .cal-nav-btn:hover { border-color: var(--purple); color: var(--purple-light); }
+  .cal-month-title {
+    font-family: 'Fredoka One', cursive;
+    font-size: 1.3rem;
+    color: var(--purple-light);
+    letter-spacing: 0.5px;
+  }
+  .cal-legend {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.75rem;
+    color: var(--muted);
+    font-weight: 700;
+    margin-bottom: 12px;
+    flex-wrap: wrap;
+  }
+  .cal-legend-dot {
+    width: 10px; height: 10px;
+    border-radius: 50%;
+    display: inline-block;
+    flex-shrink: 0;
+  }
+  .flower-dot { width: auto; height: auto; font-size: 0.85rem; }
+  .cal-grid-header {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 4px;
+    margin-bottom: 4px;
+    text-align: center;
+  }
+  .cal-grid-header div {
+    font-size: 0.7rem;
+    font-weight: 800;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    padding: 4px 0;
+  }
+  .cal-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 4px;
+    margin-bottom: 16px;
+  }
+  .cal-cell {
+    background: var(--card);
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    padding: 6px 4px 5px;
+    min-height: 68px;
+    cursor: pointer;
+    transition: border-color 0.15s, transform 0.12s;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    position: relative;
+    overflow: hidden;
+  }
+  .cal-cell:hover { border-color: var(--purple); transform: scale(1.03); z-index: 2; }
+  .cal-cell.today {
+    border-color: var(--cyan);
+    box-shadow: 0 0 10px rgba(76,245,232,0.2);
+  }
+  .cal-cell.has-data { border-color: rgba(155,89,245,0.4); }
+  .cal-cell.empty-day { opacity: 0.3; cursor: default; pointer-events: none; }
+  .cal-cell.selected {
+    border-color: var(--purple);
+    background: rgba(155,89,245,0.1);
+    box-shadow: 0 0 14px rgba(155,89,245,0.25);
+  }
+  .cal-day-num {
+    font-size: 0.75rem;
+    font-weight: 800;
+    color: var(--text);
+    line-height: 1;
+  }
+  .cal-cell.today .cal-day-num { color: var(--cyan); }
+  .cal-star-bar {
+    display: flex;
+    gap: 1px;
+    align-items: flex-end;
+    height: 18px;
+    width: 100%;
+    justify-content: center;
+    margin-top: 2px;
+  }
+  .cal-bar-seg {
+    border-radius: 2px 2px 0 0;
+    min-width: 5px;
+    transition: height 0.3s ease;
+  }
+  .cal-flower-row {
+    font-size: 0.7rem;
+    line-height: 1;
+    text-align: center;
+  }
+  .cal-purple-count {
+    font-size: 0.62rem;
+    color: var(--star-purple);
+    font-weight: 800;
+    line-height: 1;
+  }
+  .cal-day-detail {
+    background: var(--card2);
+    border: 1.5px solid var(--border);
+    border-radius: 16px;
+    padding: 20px;
+    margin-top: 4px;
+    animation: fadeIn 0.2s ease;
+  }
+  .cal-detail-title {
+    font-family: 'Fredoka One', cursive;
+    font-size: 1.1rem;
+    color: var(--purple-light);
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .cal-detail-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 0;
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+    font-size: 0.85rem;
+  }
+  .cal-detail-row:last-child { border-bottom: none; }
+  .cal-detail-key { color: var(--muted); font-weight: 700; }
+  .cal-detail-val { font-weight: 800; }
+  .cal-no-data {
+    text-align: center;
+    color: var(--muted);
+    font-size: 0.85rem;
+    padding: 12px 0 4px;
+  }
+
+
+  /* ─── ACHIEVEMENTS ────────────────────────────────────────── */
+  .ach-tab-btn.active {
+    background: linear-gradient(135deg, #b8860b, #f5c542);
+    border-color: #f5c542;
+    color: #1a1400;
+    box-shadow: 0 0 18px rgba(245,197,66,0.4);
+  }
+
+  .ach-quote {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    background: linear-gradient(135deg, rgba(245,197,66,0.07), rgba(245,130,46,0.05));
+    border: 1.5px solid rgba(245,197,66,0.2);
+    border-radius: 18px;
+    padding: 18px 20px;
+    margin-bottom: 16px;
+    flex-wrap: wrap;
+  }
+  .ach-quote-icon { font-size: 2.2rem; flex-shrink: 0; }
+  .ach-quote-title {
+    font-family: 'Fredoka One', cursive;
+    font-size: 1.15rem;
+    color: var(--gold);
+    line-height: 1;
+    margin-bottom: 4px;
+  }
+  .ach-quote-sub { font-size: 0.78rem; color: var(--muted); }
+  .ach-unlocked-badge {
+    margin-left: auto;
+    background: rgba(245,197,66,0.12);
+    border: 1px solid rgba(245,197,66,0.3);
+    color: var(--gold);
+    border-radius: 999px;
+    padding: 5px 14px;
+    font-size: 0.78rem;
+    font-weight: 800;
+    white-space: nowrap;
+  }
+
+  .ach-filter-row {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 16px;
+    flex-wrap: wrap;
+  }
+  .ach-filter-btn {
+    padding: 6px 16px;
+    border-radius: 999px;
+    background: var(--card);
+    border: 1.5px solid var(--border);
+    color: var(--muted);
+    font-family: 'Nunito', sans-serif;
+    font-weight: 700;
+    font-size: 0.8rem;
+    cursor: pointer;
+    transition: all 0.18s;
+  }
+  .ach-filter-btn:hover { border-color: var(--gold); color: var(--text); }
+  .ach-filter-btn.active {
+    background: rgba(245,197,66,0.12);
+    border-color: var(--gold);
+    color: var(--gold);
+  }
+
+  .ach-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 14px;
+  }
+
+  .ach-card {
+    background: var(--card);
+    border: 1.5px solid var(--border);
+    border-radius: 18px;
+    padding: 18px;
+    display: flex;
+    gap: 14px;
+    align-items: flex-start;
+    transition: transform 0.15s, border-color 0.2s, box-shadow 0.2s;
+    position: relative;
+    overflow: hidden;
+  }
+  .ach-card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 18px;
+    opacity: 0;
+    transition: opacity 0.3s;
+    pointer-events: none;
+  }
+  .ach-card.unlocked { border-color: var(--rarity-color, var(--gold)); }
+  .ach-card.unlocked::before {
+    background: radial-gradient(ellipse at top left, var(--rarity-glow, rgba(245,197,66,0.08)), transparent 60%);
+    opacity: 1;
+  }
+  .ach-card.unlocked:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 24px var(--rarity-shadow, rgba(245,197,66,0.2));
+  }
+  .ach-card.locked {
+    opacity: 0.55;
+    filter: grayscale(0.4);
+  }
+
+  /* Rarity glow ring on icon */
+  .ach-icon-wrap {
+    flex-shrink: 0;
+    width: 56px; height: 56px;
+    border-radius: 14px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.9rem;
+    border: 2px solid var(--rarity-color, rgba(255,255,255,0.1));
+    background: var(--rarity-bg, rgba(255,255,255,0.04));
+    position: relative;
+  }
+  .ach-card.unlocked .ach-icon-wrap {
+    box-shadow: 0 0 18px var(--rarity-shadow, rgba(245,197,66,0.3));
+  }
+  .ach-card.locked .ach-icon-wrap { filter: grayscale(1); }
+
+  .ach-body { flex: 1; min-width: 0; }
+  .ach-name {
+    font-family: 'Fredoka One', cursive;
+    font-size: 1rem;
+    line-height: 1.2;
+    margin-bottom: 3px;
+    color: var(--text);
+  }
+  .ach-card.unlocked .ach-name { color: var(--rarity-color, var(--gold)); }
+  .ach-desc {
+    font-size: 0.78rem;
+    color: var(--muted);
+    line-height: 1.4;
+    margin-bottom: 8px;
+  }
+  .ach-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .ach-rarity-badge {
+    font-size: 0.68rem;
+    font-weight: 800;
+    padding: 3px 10px;
+    border-radius: 999px;
+    border: 1px solid var(--rarity-color, rgba(255,255,255,0.15));
+    color: var(--rarity-color, var(--muted));
+    background: var(--rarity-bg, rgba(255,255,255,0.04));
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+  }
+  .ach-date {
+    font-size: 0.68rem;
+    color: var(--muted);
+    font-weight: 600;
+  }
+  .ach-lock-icon {
+    position: absolute;
+    top: 10px; right: 12px;
+    font-size: 0.9rem;
+    opacity: 0.4;
+  }
+  .ach-new-badge {
+    position: absolute;
+    top: 10px; right: 12px;
+    background: linear-gradient(135deg, #f5c542, #f5832e);
+    color: #1a1000;
+    font-size: 0.6rem;
+    font-weight: 800;
+    padding: 2px 8px;
+    border-radius: 999px;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    animation: newBadgePulse 2s ease-in-out infinite;
+  }
+  @keyframes newBadgePulse {
+    0%,100% { box-shadow: 0 0 6px rgba(245,197,66,0.6); }
+    50% { box-shadow: 0 0 14px rgba(245,197,66,0.9); }
+  }
+
+  /* Trophy unlock popup overlay */
+  .trophy-popup-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.5);
+    z-index: 450;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    backdrop-filter: blur(4px);
+    pointer-events: none;
+  }
+  .trophy-popup-card {
+    background: var(--card2);
+    border: 2px solid var(--tc, #f5c542);
+    border-radius: 22px;
+    padding: 30px 28px 24px;
+    max-width: 340px;
+    width: 90%;
+    text-align: center;
+    box-shadow: 0 0 80px var(--ts, rgba(245,197,66,0.4));
+    animation: trophyIn 0.5s cubic-bezier(.4,2,.6,1) forwards, trophyOut 0.4s ease 3s forwards;
+  }
+  @keyframes trophyIn {
+    from { transform: scale(0.4) translateY(40px); opacity: 0; }
+    to { transform: scale(1) translateY(0); opacity: 1; }
+  }
+  @keyframes trophyOut {
+    from { opacity: 1; transform: scale(1); }
+    to { opacity: 0; transform: scale(0.9) translateY(-10px); }
+  }
+  .tp-unlock-label {
+    font-size: 0.7rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    color: var(--gold);
+    margin-bottom: 6px;
+    opacity: 0.8;
+  }
+  .tp-icon { font-size: 3.5rem; margin-bottom: 8px; animation: trophySpin 0.6s ease 0.2s backwards; }
+  @keyframes trophySpin {
+    from { transform: rotate(-15deg) scale(0.6); opacity: 0; }
+    to { transform: none; opacity: 1; }
+  }
+  .tp-name {
+    font-family: 'Fredoka One', cursive;
+    font-size: 1.4rem;
+    margin-bottom: 6px;
+    color: var(--tc, #f5c542);
+  }
+  .tp-desc { font-size: 0.82rem; color: var(--muted); line-height: 1.5; margin-bottom: 12px; }
+  .tp-rarity {
+    display: inline-block;
+    font-size: 0.72rem;
+    font-weight: 800;
+    padding: 4px 14px;
+    border-radius: 999px;
+    border: 1px solid var(--tc, #f5c542);
+    color: var(--tc, #f5c542);
+    background: rgba(255,255,255,0.04);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+
+  /* Particle burst for ultra rare */
+  .particle-burst {
+    position: absolute;
+    pointer-events: none;
+    top: 50%; left: 50%;
+    transform: translate(-50%,-50%);
+  }
+  .particle {
+    position: absolute;
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    animation: particleFly 1.2s ease-out forwards;
+  }
+  @keyframes particleFly {
+    0% { transform: translate(0,0) scale(1); opacity: 1; }
+    100% { transform: translate(var(--tx), var(--ty)) scale(0); opacity: 0; }
+  }
+
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header>
+  <div class="logo">⭐ ALevelUpLog</div>
+  <div class="clock-display">
+    <div class="clock-time" id="clockTime">00:00:00</div>
+    <div class="clock-date" id="clockDate">Loading…</div>
+  </div>
+  <div class="stars-total">
+    <div class="stars-total-label">Total Stars</div>
+    <div class="stars-total-count">
+      <span>⭐</span>
+      <span id="totalStars">0</span>
+    </div>
+  </div>
+  <button class="btn-reset-global" onclick="openResetModal()" title="Reset all data">🗑️ Reset All</button>
+</header>
+
+<!-- PROFILE BAR -->
+<div class="profile-bar" id="profileBar">
+  <div class="profile-bar-label">👤 Profile</div>
+  <!-- chips rendered by JS -->
+  <div class="active-profile-display" id="activeProfileDisplay"><span>Active:</span> User 1</div>
+</div>
+
+<!-- TAB NAV -->
+<div class="tab-nav">
+  <button class="tab-btn active" onclick="switchTab('overview')">🏠 Overview</button>
+  <button class="tab-btn" onclick="switchTab('morning')">🌅 Morning</button>
+  <button class="tab-btn" onclick="switchTab('afternoon')">☀️ Afternoon</button>
+  <button class="tab-btn" onclick="switchTab('evening')">🌇 Evening</button>
+  <button class="tab-btn" onclick="switchTab('night')">🌙 Night</button>
+  <button class="tab-btn" onclick="switchTab('weekly')">📅 Weekly</button>
+  <button class="tab-btn" onclick="switchTab('monthly')">🗓️ Monthly</button>
+  <button class="tab-btn" onclick="switchTab('yearly')">🎯 Yearly</button>
+  <button class="tab-btn garden-tab-btn" onclick="switchTab('garden')">🌸 Garden</button>
+  <button class="tab-btn stats-tab-btn" onclick="switchTab('stats')">📊 Stats</button>
+  <button class="tab-btn stats-tab-btn" onclick="switchTab('calendar')">📆 Calendar</button>
+  <button class="tab-btn ach-tab-btn" onclick="switchTab('achievements')">🏆 Achievements</button>
+</div>
+
+<main>
+
+<!-- OVERVIEW TAB -->
+<div id="tab-overview" class="tab-panel active">
+  <div class="summary-grid" id="summaryGrid"></div>
+  <div class="section-label">🌟 Today's Progress <span class="pill">All Tasks</span></div>
+  <div id="overviewList"></div>
+</div>
+
+<!-- MORNING TAB -->
+<div id="tab-morning" class="tab-panel">
+  <div class="section-label">🌅 Morning Tasks <span class="pill" id="morningTime">5:00 AM – 11:59 AM</span></div>
+  <div id="morningTasks"></div>
+</div>
+
+<!-- AFTERNOON TAB -->
+<div id="tab-afternoon" class="tab-panel">
+  <div class="section-label">☀️ Afternoon Tasks <span class="pill">12:00 PM – 4:59 PM</span></div>
+  <div id="afternoonTasks"></div>
+</div>
+
+<!-- EVENING TAB -->
+<div id="tab-evening" class="tab-panel">
+  <div class="section-label">🌇 Evening Tasks <span class="pill">5:00 PM – 8:59 PM</span></div>
+  <div id="eveningTasks"></div>
+</div>
+
+<!-- NIGHT TAB -->
+<div id="tab-night" class="tab-panel">
+  <div class="section-label">🌙 Night Tasks <span class="pill">9:00 PM – 4:59 AM</span></div>
+  <div id="nightTasks"></div>
+</div>
+
+<!-- WEEKLY TAB -->
+<div id="tab-weekly" class="tab-panel">
+  <div class="section-label">📅 Weekly Tasks <span class="pill">Resets every Monday</span></div>
+  <div id="weeklyTasks"></div>
+</div>
+
+<!-- MONTHLY TAB -->
+<div id="tab-monthly" class="tab-panel">
+  <div class="section-label">🗓️ Monthly Tasks <span class="pill">Resets 1st of each month</span></div>
+  <div id="monthlyTasks"></div>
+</div>
+
+<!-- YEARLY TAB -->
+<div id="tab-yearly" class="tab-panel">
+  <div class="section-label">🎯 Yearly Goals <span class="pill" id="yearLabel">2025</span></div>
+  <div id="yearlyTasks"></div>
+</div>
+
+<!-- GARDEN TAB -->
+<div id="tab-garden" class="tab-panel">
+  <div class="garden-quote">"Planting new opportunities with positive habits"</div>
+
+  <div class="garden-exchange-card">
+    <div class="garden-exchange-left">
+      <div class="garden-exchange-icon">⭐</div>
+      <div>
+        <div class="garden-exchange-title">Exchange Stars for Flowers</div>
+        <div class="garden-exchange-sub">Spend <strong>10 purple stars</strong> to grow 1 flower in your garden</div>
+      </div>
+    </div>
+    <div class="garden-exchange-right">
+      <div class="garden-exchange-balance">You have <span id="gardenStarCount">0</span> ⭐</div>
+      <button class="btn-exchange" onclick="exchangeStarsForFlower()">🌸 Exchange 10 Stars</button>
+    </div>
+  </div>
+
+  <div class="section-label" style="margin-top:28px">🌺 Your Garden <span class="pill" id="flowerCount">0 flowers</span></div>
+
+  <div class="garden-stats-row">
+    <div class="garden-stat-box">
+      <div class="garden-stat-num" id="gardenTotalFlowers">0</div>
+      <div class="garden-stat-lbl">Total Flowers</div>
+    </div>
+    <div class="garden-stat-box">
+      <div class="garden-stat-num" id="gardenTotalStarsSpent">0</div>
+      <div class="garden-stat-lbl">Stars Spent</div>
+    </div>
+    <div class="garden-stat-box">
+      <div class="garden-stat-num" id="gardenStarsLeft">0</div>
+      <div class="garden-stat-lbl">Stars Remaining</div>
+    </div>
+  </div>
+
+  <div class="flower-legend">
+    <div class="flower-legend-item"><span>🌸</span> Cherry Blossom <span id="f1count" class="flower-ct">0</span></div>
+    <div class="flower-legend-item"><span>🌷</span> Tulip <span id="f2count" class="flower-ct">0</span></div>
+    <div class="flower-legend-item"><span>🌻</span> Sunflower <span id="f3count" class="flower-ct">0</span></div>
+    <div class="flower-legend-item"><span>🌹</span> Rose <span id="f4count" class="flower-ct">0</span></div>
+    <div class="flower-legend-item"><span>💐</span> Bouquet <span id="f5count" class="flower-ct">0</span></div>
+    <div class="flower-legend-item"><span>🌼</span> Daisy <span id="f6count" class="flower-ct">0</span></div>
+  </div>
+
+  <div class="section-label" style="margin-top:24px">🌿 Garden View</div>
+  <div class="garden-grid" id="gardenGrid">
+    <div class="garden-empty-state">
+      <div style="font-size:2.5rem">🌱</div>
+      <div style="margin-top:8px;color:var(--muted);font-size:0.9rem">Your garden is empty.<br>Exchange stars to plant your first flower!</div>
+    </div>
+  </div>
+</div>
+
+<!-- STATS TAB -->
+<div id="tab-stats" class="tab-panel">
+  <div class="stats-hero">
+    <div class="stats-hero-card" id="statsHeroCard">
+      <canvas id="statsChart" height="260"></canvas>
+    </div>
+  </div>
+  <div class="stats-controls">
+    <button class="stats-range-btn active" onclick="setStatsRange(7,this)">7 Days</button>
+    <button class="stats-range-btn" onclick="setStatsRange(14,this)">14 Days</button>
+    <button class="stats-range-btn" onclick="setStatsRange(30,this)">30 Days</button>
+  </div>
+  <div class="stats-summary-row" id="statsSummaryRow"></div>
+  <div class="section-label" style="margin-top:20px">🏆 All-Time Totals</div>
+  <div class="stats-alltime-grid" id="statsAllTime"></div>
+</div>
+
+<!-- CALENDAR TAB -->
+<div id="tab-calendar" class="tab-panel">
+  <div class="cal-header">
+    <button class="cal-nav-btn" onclick="calNav(-1)">&#8592;</button>
+    <div class="cal-month-title" id="calMonthTitle">Month Year</div>
+    <button class="cal-nav-btn" onclick="calNav(1)">&#8594;</button>
+  </div>
+  <div class="cal-legend">
+    <span class="cal-legend-dot" style="background:#9b59f5"></span> Purple Stars
+    <span class="cal-legend-dot" style="background:#ff5555;margin-left:14px"></span> Red Stars
+    <span class="cal-legend-dot flower-dot" style="margin-left:14px">🌸</span> Flowers
+  </div>
+  <div class="cal-grid-header">
+    <div>Sun</div><div>Mon</div><div>Tue</div><div>Wed</div><div>Thu</div><div>Fri</div><div>Sat</div>
+  </div>
+  <div class="cal-grid" id="calGrid"></div>
+  <div class="cal-day-detail" id="calDayDetail" style="display:none"></div>
+</div>
+
+<!-- ACHIEVEMENTS TAB -->
+<div id="tab-achievements" class="tab-panel">
+  <div class="ach-quote">
+    <span class="ach-quote-icon">🏆</span>
+    <div>
+      <div class="ach-quote-title">Your Trophy Case</div>
+      <div class="ach-quote-sub">Complete habits and milestones to unlock rare achievements</div>
+    </div>
+    <div class="ach-unlocked-badge" id="achUnlockedBadge">0 / 0 Unlocked</div>
+  </div>
+  <div class="ach-filter-row" id="achFilterRow">
+    <button class="ach-filter-btn active" onclick="setAchFilter('all',this)">All</button>
+    <button class="ach-filter-btn" onclick="setAchFilter('unlocked',this)">Unlocked</button>
+    <button class="ach-filter-btn" onclick="setAchFilter('locked',this)">Locked</button>
+  </div>
+  <div id="achGrid" class="ach-grid"></div>
+</div>
+
+</main>
+
+<!-- MODAL -->
+<div id="modalOverlay" class="modal-overlay" style="display:none" onclick="closeModal(event)">
+  <div class="modal">
+    <div class="modal-icon" id="modalIcon">✨</div>
+    <div class="modal-title" id="modalTitle">Task Check-in</div>
+    <div class="modal-question" id="modalQuestion">Did you complete this task?</div>
+    <div class="modal-actions">
+      <button class="modal-btn-yes" onclick="answerTask(true)">✅ Yes!</button>
+      <button class="modal-btn-no" onclick="answerTask(false)">❌ Not Yet</button>
+    </div>
+  </div>
+</div>
+
+<!-- REWARD POPUP -->
+<div id="rewardPopup" class="reward-popup" style="display:none"></div>
+
+<script>
+// ─── PROFILE SYSTEM ───────────────────────────────────────────
+const NUM_PROFILES = 5;
+const PROFILES_META_KEY = 'aleveluplog_profiles_meta';
+
+function getProfilesMeta() {
+  try {
+    const d = JSON.parse(localStorage.getItem(PROFILES_META_KEY));
+    if (d && d.names) return d;
+  } catch {}
+  return { active: 0, names: ['User 1','User 2','User 3','User 4','User 5'] };
+}
+function saveProfilesMeta(m) { localStorage.setItem(PROFILES_META_KEY, JSON.stringify(m)); }
+
+function getActiveProfileIndex() { return getProfilesMeta().active; }
+function setActiveProfileIndex(i) {
+  const m = getProfilesMeta(); m.active = i; saveProfilesMeta(m);
+}
+
+function profileStoreKey(idx) { return `aleveluplog_tasks_p${idx}`; }
+function profileGardenKey(idx) { return `aleveluplog_garden_p${idx}`; }
+
+// ─── DATA STORE ────────────────────────────────────────────────
+const STORE_KEY = profileStoreKey(getActiveProfileIndex());
+
+function loadState() {
+  try { return JSON.parse(localStorage.getItem(profileStoreKey(getActiveProfileIndex()))) || {}; }
+  catch { return {}; }
+}
+function saveState(s) {
+  localStorage.setItem(profileStoreKey(getActiveProfileIndex()), JSON.stringify(s));
+}
+
+// ─── TASK DEFINITIONS ──────────────────────────────────────────
+// period: morning | afternoon | evening | night | weekly | monthly | yearly
+// yesStars: purple stars if yes, noStars: red stars if no
+// starsTarget for yearly goals = completion target count
+
+const TASKS = [
+  // MORNING
+  { id:'m1', period:'morning', icon:'🪥', title:'Oral Care Routine',
+    question:'Did you brush your teeth for 2+ whole minutes, floss, use a tongue cleaner, drink water after meals, and use mouthwash this morning?',
+    yesStars:5, noStars:1, color:'#c49dff' },
+  { id:'m2', period:'morning', icon:'💧', title:'Morning Hydration',
+    question:'Did you drink at least 16 oz (2 cups) of water within 30 minutes of waking up?',
+    yesStars:3, noStars:1, color:'#4cf5e8' },
+  { id:'m3', period:'morning', icon:'🧘', title:'Morning Stretch / Movement',
+    question:'Did you do at least 5–10 minutes of stretching, yoga, or light movement this morning?',
+    yesStars:4, noStars:1, color:'#f54cc8' },
+  { id:'m4', period:'morning', icon:'🍳', title:'Healthy Breakfast',
+    question:'Did you eat a nutritious breakfast with protein and whole foods (no skipping, no just sugar/junk)?',
+    yesStars:4, noStars:1, color:'#f5832e' },
+
+  // AFTERNOON
+  { id:'a1', period:'afternoon', icon:'🥗', title:'Nutritious Lunch',
+    question:'Did you eat a balanced, nutritious lunch with vegetables and protein today?',
+    yesStars:4, noStars:1, color:'#4cefa0' },
+  { id:'a2', period:'afternoon', icon:'🚶', title:'Midday Walk / Movement',
+    question:'Did you take a 10–20 minute walk or get some physical movement this afternoon?',
+    yesStars:4, noStars:1, color:'#f5c542' },
+  { id:'a3', period:'afternoon', icon:'📵', title:'Screen Break',
+    question:'Did you take at least one 10-minute screen-free break this afternoon (no phone, no computer)?',
+    yesStars:3, noStars:1, color:'#c49dff' },
+
+  // EVENING
+  { id:'e1', period:'evening', icon:'🍽️', title:'Mindful Dinner',
+    question:'Did you eat dinner mindfully — no screens, chewed slowly, and chose mostly whole foods?',
+    yesStars:4, noStars:1, color:'#f54cc8' },
+  { id:'e2', period:'evening', icon:'📓', title:'Gratitude Journal',
+    question:'Did you write down at least 3 things you are grateful for today?',
+    yesStars:5, noStars:1, color:'#f5c542' },
+  { id:'e3', period:'evening', icon:'🧹', title:'Tidy Up Space',
+    question:'Did you spend at least 10 minutes tidying your living space this evening?',
+    yesStars:3, noStars:1, color:'#4cefa0' },
+
+  // NIGHT
+  { id:'n1', period:'night', icon:'🪥', title:'Night Oral Care',
+    question:'Did you brush your teeth for 2+ minutes, floss, use tongue cleaner, and mouthwash before bed tonight?',
+    yesStars:5, noStars:1, color:'#c49dff' },
+  { id:'n2', period:'night', icon:'📵', title:'Digital Sunset',
+    question:'Did you put your phone away and avoid screens for at least 30 minutes before bed?',
+    yesStars:4, noStars:1, color:'#4cf5e8' },
+  { id:'n3', period:'night', icon:'😴', title:'Early Enough Bedtime',
+    question:'Are you heading to bed at a time that allows 7–9 hours of sleep tonight?',
+    yesStars:5, noStars:1, color:'#9b59f5' },
+
+  // WEEKLY
+  { id:'w1', period:'weekly', icon:'🛏️', title:'Wash Bed Sheets & Pillowcase',
+    question:'Did you wash your bed sheets and pillowcase at least once this past week?',
+    yesStars:5, noStars:1, color:'#c49dff', target:1 },
+  { id:'w2', period:'weekly', icon:'🏋️', title:'3× Exercise Sessions',
+    question:'Did you complete at least 3 full exercise sessions (30+ min each) this week?',
+    yesStars:10, noStars:2, color:'#f5832e', target:3 },
+  { id:'w3', period:'weekly', icon:'🧹', title:'Deep Clean Home',
+    question:'Did you do a deeper clean of your home — vacuuming, mopping, bathroom scrub — at least once this week?',
+    yesStars:6, noStars:1, color:'#4cefa0', target:1 },
+  { id:'w4', period:'weekly', icon:'📞', title:'Check In with Loved One',
+    question:'Did you call or genuinely connect with a family member or close friend at least once this week?',
+    yesStars:5, noStars:1, color:'#f54cc8', target:1 },
+  { id:'w5', period:'weekly', icon:'📖', title:'Read for 30 Minutes',
+    question:'Did you read a book or long-form article for at least 30 minutes at some point this week?',
+    yesStars:4, noStars:1, color:'#f5c542', target:1 },
+
+  // MONTHLY
+  { id:'mo1', period:'monthly', icon:'💰', title:'Review Budget',
+    question:'Did you review your budget, track your spending, and check your savings goals this month?',
+    yesStars:10, noStars:2, color:'#f5c542', target:1 },
+  { id:'mo2', period:'monthly', icon:'🩺', title:'Health Self-Check',
+    question:'Did you do a personal health check-in this month — hydration habits, sleep quality, energy levels — and make a note of any concerns?',
+    yesStars:8, noStars:2, color:'#4cf5e8', target:1 },
+  { id:'mo3', period:'monthly', icon:'🎯', title:'Review Monthly Goals',
+    question:'Did you sit down and review your monthly goals, celebrate wins, and plan adjustments?',
+    yesStars:10, noStars:2, color:'#c49dff', target:1 },
+  { id:'mo4', period:'monthly', icon:'🌿', title:'Try Something New',
+    question:'Did you try at least one new healthy habit, food, place, or experience this month?',
+    yesStars:8, noStars:1, color:'#4cefa0', target:1 },
+
+  // YEARLY
+  { id:'y1', period:'yearly', icon:'🏃', title:'Run / Walk 365 Miles',
+    question:'Log a completed running or walking session (any distance). How many total sessions have you logged this year?',
+    yesStars:3, noStars:1, color:'#f5832e', target:365, unit:'sessions' },
+  { id:'y2', period:'yearly', icon:'📚', title:'Read 12 Books',
+    question:'Did you finish reading a full book this month? (Goal: 12 books in a year)',
+    yesStars:15, noStars:2, color:'#c49dff', target:12, unit:'books' },
+  { id:'y3', period:'yearly', icon:'💸', title:'Save $5,000',
+    question:'Did you make a savings deposit or reach a savings milestone this month toward your $5,000 goal?',
+    yesStars:20, noStars:2, color:'#f5c542', target:12, unit:'deposits' },
+  { id:'y4', period:'yearly', icon:'🌍', title:'Visit 3 New Places',
+    question:'Did you visit a new city, park, landmark, or country this year? Log a new place.',
+    yesStars:25, noStars:2, color:'#4cf5e8', target:3, unit:'places' },
+];
+
+// ─── STATE HELPERS ─────────────────────────────────────────────
+let state = loadState();
+let pendingTask = null;
+let currentTab = 'overview';
+let editingProfileIndex = null;
+
+function getPeriodKey() {
+  const now = new Date();
+  return `${now.getFullYear()}-${now.getMonth()+1}-${now.getDate()}`;
+}
+function getWeekKey() {
+  const now = new Date();
+  const d = new Date(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()));
+  const day = d.getUTCDay() || 7;
+  d.setUTCDate(d.getUTCDate() + 4 - day);
+  const yearStart = new Date(Date.UTC(d.getUTCFullYear(), 0, 1));
+  return `${d.getUTCFullYear()}-W${Math.ceil((((d - yearStart) / 86400000) + 1) / 7)}`;
+}
+function getMonthKey() {
+  const now = new Date();
+  return `${now.getFullYear()}-${now.getMonth()+1}`;
+}
+function getYearKey() { return `${new Date().getFullYear()}`; }
+
+function periodKeyForTask(t) {
+  if (t.period === 'weekly') return getWeekKey();
+  if (t.period === 'monthly') return getMonthKey();
+  if (t.period === 'yearly') return getYearKey();
+  return getPeriodKey();
+}
+
+function getTaskState(t) {
+  const key = `${t.id}_${periodKeyForTask(t)}`;
+  return state[key] || { status: 'pending', count: 0, stars: 0 };
+}
+function setTaskState(t, val) {
+  const key = `${t.id}_${periodKeyForTask(t)}`;
+  state[key] = val;
+  saveState(state);
+}
+
+function totalPurpleStars() {
+  return Object.values(state).reduce((sum, v) => {
+    if (v && v.type === 'purple') return sum + (v.stars || 0);
+    return sum + (v && v.type !== 'red' ? (v.stars || 0) : 0);
+  }, 0);
+}
+
+function allStars() {
+  // sum all purple stars earned
+  let p = 0, r = 0;
+  Object.values(state).forEach(v => {
+    if (!v || typeof v !== 'object') return;
+    if (v.type === 'red') r += (v.stars || 0);
+    else p += (v.stars || 0);
+  });
+  return { purple: p, red: r };
+}
+
+// ─── CLOCK ─────────────────────────────────────────────────────
+const DAYS = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+const MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+
+function updateClock() {
+  const now = new Date();
+  const h = String(now.getHours()).padStart(2,'0');
+  const m = String(now.getMinutes()).padStart(2,'0');
+  const s = String(now.getSeconds()).padStart(2,'0');
+  document.getElementById('clockTime').textContent = `${h}:${m}:${s}`;
+  document.getElementById('clockDate').textContent =
+    `${DAYS[now.getDay()]}, ${MONTHS[now.getMonth()]} ${now.getDate()}, ${now.getFullYear()}`;
+  document.getElementById('yearLabel').textContent = now.getFullYear();
+}
+setInterval(updateClock, 1000);
+updateClock();
+
+// ─── STAR RENDERING ────────────────────────────────────────────
+function renderStars(count, type = 'purple') {
+  const emoji = type === 'purple' ? '⭐' : '🔴';
+  return Array.from({length: count}, (_,i) =>
+    `<span class="star" style="animation-delay:${i*0.07}s">${emoji}</span>`
+  ).join('');
+}
+
+// ─── PROGRESS ──────────────────────────────────────────────────
+function getProgressInfo(t) {
+  if (['morning','afternoon','evening','night'].includes(t.period)) {
+    const ts = getTaskState(t);
+    const done = ts.status !== 'pending';
+    return { pct: done ? 100 : 0, label: done ? 'Completed' : 'Pending' };
+  }
+  if (t.period === 'yearly') {
+    const ts = getTaskState(t);
+    const count = ts.count || 0;
+    const pct = Math.min(100, Math.round(count / t.target * 100));
+    return { pct, label: `${count} / ${t.target} ${t.unit || ''}` };
+  }
+  // weekly / monthly
+  const ts = getTaskState(t);
+  const done = ts.status !== 'pending';
+  return { pct: done ? 100 : 0, label: done ? 'Completed' : 'Pending' };
+}
+
+// ─── TASK CARD HTML ────────────────────────────────────────────
+function taskCardHTML(t) {
+  const ts = getTaskState(t);
+  const prog = getProgressInfo(t);
+  const isDone = ts.status !== 'pending';
+
+  let actionHTML;
+  if (isDone) {
+    const starHTML = renderStars(ts.stars, ts.type);
+    const badgeClass = ts.type === 'red' ? 'btn-failed' : 'btn-done';
+    const badgeText = ts.type === 'red' ? '❌ Missed' : '✅ Done!';
+    actionHTML = `
+      <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px">
+        <button class="${badgeClass}" style="padding:7px 14px;border-radius:10px;border:none;font-family:Nunito;font-weight:800;font-size:0.82rem;cursor:default">${badgeText}</button>
+        <div class="stars-earned">${starHTML}</div>
+        <div style="font-size:0.75rem;color:var(--muted)">${ts.type === 'red' ? '🔴' : '⭐'} ${ts.stars} stars earned</div>
+      </div>`;
+  } else {
+    actionHTML = `
+      <div class="task-actions">
+        <button class="btn-yes" onclick="openModal('${t.id}')">✅ Check In</button>
+        <button class="btn-no" onclick="openModal('${t.id}')">❌ Log</button>
+      </div>`;
+  }
+
+  const cardClass = isDone ? (ts.type === 'red' ? 'task-card failed' : 'task-card completed') : 'task-card';
+
+  return `<div class="${cardClass}" style="--accent-color:${t.color}">
+    <div class="task-header">
+      <div class="task-icon">${t.icon}</div>
+      <div class="task-info">
+        <div class="task-title">${t.title}</div>
+        <div class="task-desc">${t.question.substring(0,90)}${t.question.length>90?'…':''}</div>
+      </div>
+      <div class="task-reward">
+        <div class="reward-yes">⭐ ${t.yesStars} purple</div>
+        <div class="reward-no">🔴 ${t.noStars} red</div>
+      </div>
+    </div>
+    <div class="task-progress">
+      <div class="progress-row">
+        <span>${prog.label}</span>
+        <span>${prog.pct}%</span>
+      </div>
+      <div class="progress-bar"><div class="progress-fill" style="width:${prog.pct}%"></div></div>
+    </div>
+    ${actionHTML}
+  </div>`;
+}
+
+// ─── RENDER PANELS ─────────────────────────────────────────────
+function renderPanel(period, containerId) {
+  const tasks = TASKS.filter(t => t.period === period);
+  const el = document.getElementById(containerId);
+  if (!el) return;
+  el.innerHTML = tasks.map(taskCardHTML).join('');
+}
+
+function renderAll() {
+  renderPanel('morning', 'morningTasks');
+  renderPanel('afternoon', 'afternoonTasks');
+  renderPanel('evening', 'eveningTasks');
+  renderPanel('night', 'nightTasks');
+  renderPanel('weekly', 'weeklyTasks');
+  renderPanel('monthly', 'monthlyTasks');
+  renderPanel('yearly', 'yearlyTasks');
+  renderOverview();
+  updateHeader();
+  renderGarden();
+  renderStatsAndCalendar();
+  renderAchievements();
+}
+
+function renderOverview() {
+  const stars = allStars();
+  const todayTasks = TASKS.filter(t => ['morning','afternoon','evening','night'].includes(t.period));
+  const completed = todayTasks.filter(t => getTaskState(t).status !== 'pending').length;
+  const pct = Math.round(completed / todayTasks.length * 100);
+  const weekDone = TASKS.filter(t => t.period === 'weekly' && getTaskState(t).status !== 'pending').length;
+
+  document.getElementById('summaryGrid').innerHTML = `
+    <div class="summary-card">
+      <div class="summary-num" style="color:var(--star-purple)">⭐ ${stars.purple}</div>
+      <div class="summary-lbl">Purple Stars</div>
+    </div>
+    <div class="summary-card">
+      <div class="summary-num" style="color:#ff9999">🔴 ${stars.red}</div>
+      <div class="summary-lbl">Red Stars</div>
+    </div>
+    <div class="summary-card">
+      <div class="summary-num" style="color:var(--green)">${completed}/${todayTasks.length}</div>
+      <div class="summary-lbl">Today Done</div>
+    </div>
+    <div class="summary-card">
+      <div class="summary-num" style="color:var(--cyan)">${pct}%</div>
+      <div class="summary-lbl">Daily Progress</div>
+    </div>
+    <div class="summary-card">
+      <div class="summary-num" style="color:var(--orange)">${weekDone}</div>
+      <div class="summary-lbl">Weekly Done</div>
+    </div>
+  `;
+
+  // Show all tasks in overview
+  const el = document.getElementById('overviewList');
+  el.innerHTML = TASKS.map(t => {
+    const ts = getTaskState(t);
+    const prog = getProgressInfo(t);
+    const isDone = ts.status !== 'pending';
+    const periods = { morning:'🌅 Morning', afternoon:'☀️ Afternoon', evening:'🌇 Evening', night:'🌙 Night', weekly:'📅 Weekly', monthly:'🗓️ Monthly', yearly:'🎯 Yearly' };
+    return `<div class="task-card" style="--accent-color:${t.color};${isDone?'opacity:0.75':''}">
+      <div class="task-header">
+        <div class="task-icon">${t.icon}</div>
+        <div class="task-info">
+          <div class="task-title">${t.title} <span class="time-badge">${periods[t.period]}</span></div>
+          <div class="task-desc">${t.question.substring(0,80)}…</div>
+        </div>
+        <div>
+          ${isDone ? `<span class="${ts.type==='red'?'completed-badge':'completed-badge'}" style="${ts.type==='red'?'background:rgba(255,85,85,0.1);border-color:rgba(255,85,85,0.3);color:#ff9999':''}">${ts.type==='red'?'🔴 Missed':'✅ Done'}</span>` :
+          `<button class="btn-yes" onclick="openModal('${t.id}');switchTab('${t.period}')" style="padding:7px 14px;font-size:0.78rem">Check In</button>`}
+        </div>
+      </div>
+      <div class="progress-bar" style="height:5px"><div class="progress-fill" style="width:${prog.pct}%"></div></div>
+    </div>`;
+  }).join('');
+}
+
+function updateHeader() {
+  const s = allStars();
+  document.getElementById('totalStars').textContent = s.purple;
+}
+
+// ─── TAB SWITCHING ─────────────────────────────────────────────
+function switchTab(tab) {
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById(`tab-${tab}`).classList.add('active');
+  document.querySelectorAll('.tab-btn').forEach(b => {
+    if (b.getAttribute('onclick') && b.getAttribute('onclick').includes(`'${tab}'`)) b.classList.add('active');
+  });
+  currentTab = tab;
+  renderAll();
+}
+
+// ─── MODAL ─────────────────────────────────────────────────────
+function openModal(taskId) {
+  pendingTask = TASKS.find(t => t.id === taskId);
+  if (!pendingTask) return;
+  const ts = getTaskState(pendingTask);
+  if (ts.status !== 'pending' && !['yearly','monthly','weekly'].includes(pendingTask.period)) {
+    showReward(ts.stars, ts.type, 'Already logged today!');
+    return;
+  }
+  document.getElementById('modalIcon').textContent = pendingTask.icon;
+  document.getElementById('modalTitle').textContent = pendingTask.title;
+  document.getElementById('modalQuestion').textContent = pendingTask.question;
+  document.getElementById('modalOverlay').style.display = 'flex';
+}
+
+function closeModal(e) {
+  if (!e || e.target.id === 'modalOverlay') {
+    document.getElementById('modalOverlay').style.display = 'none';
+    pendingTask = null;
+  }
+}
+
+function answerTask(yes) {
+  if (!pendingTask) return;
+  document.getElementById('modalOverlay').style.display = 'none';
+
+  const t = pendingTask;
+  const ts = getTaskState(t);
+
+  if (t.period === 'yearly') {
+    // increment count
+    const newCount = (ts.count || 0) + 1;
+    const stars = yes ? t.yesStars : t.noStars;
+    const totalStars = (ts.stars || 0) + stars;
+    setTaskState(t, { status: 'logged', count: newCount, stars: totalStars, type: yes ? 'purple' : 'red' });
+    logDailyActivity(yes ? stars : 0, yes ? 0 : stars, 0);
+    showReward(stars, yes ? 'purple' : 'red', yes ? `+${stars} Stars! (${newCount}/${t.target})` : `+${stars} for trying!`);
+  } else {
+    const stars = yes ? t.yesStars : t.noStars;
+    setTaskState(t, { status: yes ? 'done' : 'missed', stars, type: yes ? 'purple' : 'red' });
+    logDailyActivity(yes ? stars : 0, yes ? 0 : stars, 0);
+    showReward(stars, yes ? 'purple' : 'red', yes ? `+${stars} Purple Stars! 🎉` : `+${stars} Red Star — keep going!`);
+  }
+
+  pendingTask = null;
+  setTimeout(() => {
+    renderAll();
+    checkAchievements(buildAchievementContext());
+  }, 300);
+}
+
+// ─── REWARD BURST ──────────────────────────────────────────────
+function showReward(stars, type, msg) {
+  const popup = document.getElementById('rewardPopup');
+  const emoji = type === 'purple' ? '⭐' : '🔴';
+  const starsRow = Array.from({length: Math.min(stars,10)}, () => emoji).join(' ');
+  popup.innerHTML = `<div class="reward-burst${type==='red'?' fail':''}">
+    <div class="reward-stars-big">${starsRow}</div>
+    <div class="reward-text${type==='red'?' fail':''}">${msg}</div>
+  </div>`;
+  popup.style.display = 'flex';
+  setTimeout(() => { popup.style.display = 'none'; popup.innerHTML = ''; }, 2300);
+}
+
+
+// ─── GARDEN ────────────────────────────────────────────────────
+const FLOWERS = ['🌸','🌷','🌻','🌹','💐','🌼'];
+const FLOWER_NAMES = ['Cherry Blossom','Tulip','Sunflower','Rose','Bouquet','Daisy'];
+const FLOWER_IDS = ['f1count','f2count','f3count','f4count','f5count','f6count'];
+const STARS_PER_FLOWER = 10;
+
+function getGardenData() {
+  try { return JSON.parse(localStorage.getItem(profileGardenKey(getActiveProfileIndex()))) || { flowers: [], starsSpent: 0 }; }
+  catch { return { flowers: [], starsSpent: 0 }; }
+}
+function saveGardenData(g) {
+  localStorage.setItem(profileGardenKey(getActiveProfileIndex()), JSON.stringify(g));
+}
+
+function getSpendableStars() {
+  const garden = getGardenData();
+  const s = allStars();
+  return Math.max(0, s.purple - garden.starsSpent);
+}
+
+function exchangeStarsForFlower() {
+  const spendable = getSpendableStars();
+  if (spendable < STARS_PER_FLOWER) {
+    showReward(0, 'red', `Need ${STARS_PER_FLOWER} ⭐ to grow a flower!`);
+    return;
+  }
+  const garden = getGardenData();
+  const idx = Math.floor(Math.random() * FLOWERS.length);
+  const flower = { emoji: FLOWERS[idx], name: FLOWER_NAMES[idx], ts: Date.now() };
+  garden.flowers.push(flower);
+  garden.starsSpent += STARS_PER_FLOWER;
+  saveGardenData(garden);
+  logDailyActivity(0, 0, 1);
+  renderGarden();
+  showFlowerReward(flower.emoji, flower.name);
+  setTimeout(() => checkAchievements(buildAchievementContext()), 400);
+}
+
+function showFlowerReward(emoji, name) {
+  const popup = document.getElementById('rewardPopup');
+  popup.innerHTML = `<div class="reward-burst" style="border-color:#f54cc8;box-shadow:0 0 80px rgba(245,76,200,0.5)">
+    <div class="reward-stars-big" style="letter-spacing:8px">${emoji}</div>
+    <div class="reward-text" style="color:#f9a8e0">A ${name} bloomed! 🌿</div>
+    <div style="font-size:0.8rem;color:var(--muted);margin-top:6px">-${STARS_PER_FLOWER} ⭐ spent</div>
+  </div>`;
+  popup.style.display = 'flex';
+  setTimeout(() => { popup.style.display = 'none'; popup.innerHTML = ''; }, 2500);
+}
+
+function renderGarden() {
+  const garden = getGardenData();
+  const spendable = getSpendableStars();
+  const total = garden.flowers.length;
+
+  // Update exchange section
+  const el = document.getElementById('gardenStarCount');
+  if (el) el.textContent = spendable;
+  const btn = document.querySelector('.btn-exchange');
+  if (btn) btn.disabled = spendable < STARS_PER_FLOWER;
+
+  // Stats
+  const tf = document.getElementById('gardenTotalFlowers');
+  const ts = document.getElementById('gardenTotalStarsSpent');
+  const sl = document.getElementById('gardenStarsLeft');
+  const fc = document.getElementById('flowerCount');
+  if (tf) tf.textContent = total;
+  if (ts) ts.textContent = garden.starsSpent;
+  if (sl) sl.textContent = spendable;
+  if (fc) fc.textContent = total + (total === 1 ? ' flower' : ' flowers');
+
+  // Per-flower type counts
+  FLOWERS.forEach((f, i) => {
+    const cnt = garden.flowers.filter(fl => fl.emoji === f).length;
+    const el = document.getElementById(FLOWER_IDS[i]);
+    if (el) el.textContent = cnt;
+  });
+
+  // Garden grid
+  const grid = document.getElementById('gardenGrid');
+  if (!grid) return;
+  if (total === 0) {
+    grid.innerHTML = `<div class="garden-empty-state">
+      <div style="font-size:2.5rem">🌱</div>
+      <div style="margin-top:8px;color:var(--muted);font-size:0.9rem">Your garden is empty.<br>Exchange stars to plant your first flower!</div>
+    </div>`;
+    return;
+  }
+  grid.innerHTML = garden.flowers.map((fl, i) =>
+    `<span class="garden-flower" style="animation-delay:${Math.min(i,30)*0.03}s" title="${fl.name}">${fl.emoji}</span>`
+  ).join('');
+}
+
+
+
+
+// ─── DAILY LOG ─────────────────────────────────────────────────
+function dailyLogKey(idx) { return `aleveluplog_dailylog_p${idx}`; }
+
+function getDailyLog() {
+  try { return JSON.parse(localStorage.getItem(dailyLogKey(getActiveProfileIndex()))) || {}; }
+  catch { return {}; }
+}
+function saveDailyLog(log) {
+  localStorage.setItem(dailyLogKey(getActiveProfileIndex()), JSON.stringify(log));
+}
+function todayKey() {
+  const n = new Date();
+  return `${n.getFullYear()}-${String(n.getMonth()+1).padStart(2,'0')}-${String(n.getDate()).padStart(2,'0')}`;
+}
+function logDailyActivity(purple, red, flowers) {
+  const log = getDailyLog();
+  const k = todayKey();
+  if (!log[k]) log[k] = { purple:0, red:0, flowers:0 };
+  log[k].purple += purple;
+  log[k].red += red;
+  log[k].flowers += flowers;
+  saveDailyLog(log);
+}
+
+// ─── STATS ─────────────────────────────────────────────────────
+let statsRangeDays = 7;
+let statsChartInstance = null;
+
+function setStatsRange(days, btn) {
+  statsRangeDays = days;
+  document.querySelectorAll('.stats-range-btn').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  renderStats();
+}
+
+function getLastNDays(n) {
+  const days = [];
+  for (let i = n-1; i >= 0; i--) {
+    const d = new Date();
+    d.setDate(d.getDate() - i);
+    const k = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+    const label = d.toLocaleDateString('en-US', { month:'short', day:'numeric' });
+    days.push({ key: k, label });
+  }
+  return days;
+}
+
+function renderStats() {
+  if (document.getElementById('tab-stats').style.display === 'none' &&
+      !document.getElementById('tab-stats').classList.contains('active')) return;
+
+  const log = getDailyLog();
+  const days = getLastNDays(statsRangeDays);
+
+  const purpleData = days.map(d => (log[d.key] || {}).purple || 0);
+  const redData = days.map(d => (log[d.key] || {}).red || 0);
+  const flowerData = days.map(d => (log[d.key] || {}).flowers || 0);
+  const labels = days.map(d => d.label);
+
+  const totalP = purpleData.reduce((a,b)=>a+b,0);
+  const totalR = redData.reduce((a,b)=>a+b,0);
+  const totalF = flowerData.reduce((a,b)=>a+b,0);
+  const avgP = statsRangeDays > 0 ? (totalP / statsRangeDays).toFixed(1) : 0;
+  const bestDay = Math.max(...purpleData);
+
+  // Summary row
+  const sr = document.getElementById('statsSummaryRow');
+  if (sr) sr.innerHTML = `
+    <div class="stats-sum-card">
+      <div class="stats-sum-num" style="color:#bf7fff">⭐ ${totalP}</div>
+      <div class="stats-sum-lbl">Purple Stars (${statsRangeDays}d)</div>
+    </div>
+    <div class="stats-sum-card">
+      <div class="stats-sum-num" style="color:#ff9999">🔴 ${totalR}</div>
+      <div class="stats-sum-lbl">Red Stars (${statsRangeDays}d)</div>
+    </div>
+    <div class="stats-sum-card">
+      <div class="stats-sum-num" style="color:#f54cc8">🌸 ${totalF}</div>
+      <div class="stats-sum-lbl">Flowers (${statsRangeDays}d)</div>
+    </div>
+    <div class="stats-sum-card">
+      <div class="stats-sum-num" style="color:#4cf5e8">${avgP}</div>
+      <div class="stats-sum-lbl">Avg Stars/Day</div>
+    </div>
+    <div class="stats-sum-card">
+      <div class="stats-sum-num" style="color:#f5c542">${bestDay}</div>
+      <div class="stats-sum-lbl">Best Day</div>
+    </div>
+  `;
+
+  // All-time stats
+  const allLog = getDailyLog();
+  let allP = 0, allR = 0, allF = 0, activeDays = 0;
+  Object.values(allLog).forEach(v => {
+    allP += v.purple||0; allR += v.red||0; allF += v.flowers||0;
+    if ((v.purple||0) > 0 || (v.red||0) > 0) activeDays++;
+  });
+  const at = document.getElementById('statsAllTime');
+  if (at) at.innerHTML = `
+    <div class="stats-alltime-card">
+      <div class="stats-alltime-num" style="color:#bf7fff">⭐ ${allP}</div>
+      <div class="stats-alltime-lbl">Total Purple</div>
+    </div>
+    <div class="stats-alltime-card">
+      <div class="stats-alltime-num" style="color:#ff9999">🔴 ${allR}</div>
+      <div class="stats-alltime-lbl">Total Red</div>
+    </div>
+    <div class="stats-alltime-card">
+      <div class="stats-alltime-num" style="color:#f54cc8">🌸 ${allF}</div>
+      <div class="stats-alltime-lbl">Flowers Grown</div>
+    </div>
+    <div class="stats-alltime-card">
+      <div class="stats-alltime-num" style="color:#4cefa0">${activeDays}</div>
+      <div class="stats-alltime-lbl">Active Days</div>
+    </div>
+  `;
+
+  // Draw chart using Canvas API (no external lib needed)
+  drawStatsChart(labels, purpleData, redData, flowerData);
+}
+
+function drawStatsChart(labels, purpleData, redData, flowerData) {
+  const canvas = document.getElementById('statsChart');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  const dpr = window.devicePixelRatio || 1;
+  const W = canvas.parentElement.clientWidth - 32;
+  const H = 240;
+  canvas.style.width = W + 'px';
+  canvas.style.height = H + 'px';
+  canvas.width = W * dpr;
+  canvas.height = H * dpr;
+  ctx.scale(dpr, dpr);
+
+  ctx.clearRect(0, 0, W, H);
+
+  const PAD_L = 36, PAD_R = 16, PAD_T = 20, PAD_B = 44;
+  const chartW = W - PAD_L - PAD_R;
+  const chartH = H - PAD_T - PAD_B;
+  const n = labels.length;
+
+  // Background grid
+  const maxVal = Math.max(1, ...purpleData, ...redData) * 1.15;
+  const gridLines = 5;
+  ctx.strokeStyle = 'rgba(255,255,255,0.05)';
+  ctx.lineWidth = 1;
+  for (let i = 0; i <= gridLines; i++) {
+    const y = PAD_T + chartH - (i / gridLines) * chartH;
+    ctx.beginPath(); ctx.moveTo(PAD_L, y); ctx.lineTo(W - PAD_R, y); ctx.stroke();
+    ctx.fillStyle = 'rgba(136,138,170,0.7)';
+    ctx.font = '10px Nunito, sans-serif';
+    ctx.textAlign = 'right';
+    ctx.fillText(Math.round((i / gridLines) * maxVal), PAD_L - 4, y + 4);
+  }
+
+  const barWidth = Math.max(4, (chartW / n) * 0.28);
+  const gap = chartW / n;
+
+  function barX(i, offset) { return PAD_L + i * gap + gap * 0.15 + offset; }
+  function barH(v) { return (v / maxVal) * chartH; }
+  function barY(v) { return PAD_T + chartH - barH(v); }
+
+  // Draw bars: purple, red, flower (scaled)
+  for (let i = 0; i < n; i++) {
+    const x = barX(i, 0);
+
+    // Purple bar
+    if (purpleData[i] > 0) {
+      const grad = ctx.createLinearGradient(0, barY(purpleData[i]), 0, PAD_T + chartH);
+      grad.addColorStop(0, '#bf7fff');
+      grad.addColorStop(1, 'rgba(155,89,245,0.3)');
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.roundRect(x, barY(purpleData[i]), barWidth, barH(purpleData[i]), [3,3,0,0]);
+      ctx.fill();
+    }
+
+    // Red bar (offset)
+    if (redData[i] > 0) {
+      const grad2 = ctx.createLinearGradient(0, barY(redData[i]), 0, PAD_T + chartH);
+      grad2.addColorStop(0, '#ff7777');
+      grad2.addColorStop(1, 'rgba(255,85,85,0.3)');
+      ctx.fillStyle = grad2;
+      ctx.beginPath();
+      ctx.roundRect(x + barWidth + 2, barY(redData[i]), barWidth, barH(redData[i]), [3,3,0,0]);
+      ctx.fill();
+    }
+
+    // Flower dot (teal, scaled to max stars)
+    if (flowerData[i] > 0) {
+      const fScaled = Math.min(flowerData[i] * 3, maxVal);
+      ctx.fillStyle = '#f54cc8';
+      ctx.beginPath();
+      ctx.arc(x + barWidth, barY(fScaled) - 5, 4, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // X label
+    ctx.fillStyle = 'rgba(136,138,170,0.9)';
+    ctx.font = 'bold 9px Nunito, sans-serif';
+    ctx.textAlign = 'center';
+    const lx = x + barWidth;
+    if (n <= 14 || i % 2 === 0) {
+      ctx.fillText(labels[i], lx, H - PAD_B + 14);
+    }
+  }
+
+  // Legend
+  const ly = H - 12;
+  ctx.font = 'bold 10px Nunito, sans-serif';
+  ctx.textAlign = 'left';
+
+  ctx.fillStyle = '#bf7fff';
+  ctx.fillRect(PAD_L, ly - 8, 10, 10);
+  ctx.fillStyle = 'rgba(200,200,220,0.8)';
+  ctx.fillText('Purple Stars', PAD_L + 13, ly);
+
+  ctx.fillStyle = '#ff7777';
+  ctx.fillRect(PAD_L + 95, ly - 8, 10, 10);
+  ctx.fillStyle = 'rgba(200,200,220,0.8)';
+  ctx.fillText('Red Stars', PAD_L + 108, ly);
+
+  ctx.fillStyle = '#f54cc8';
+  ctx.beginPath();
+  ctx.arc(PAD_L + 190 + 5, ly - 3, 5, 0, Math.PI*2);
+  ctx.fill();
+  ctx.fillStyle = 'rgba(200,200,220,0.8)';
+  ctx.fillText('Flowers', PAD_L + 200, ly);
+}
+
+// ─── CALENDAR ──────────────────────────────────────────────────
+let calYear = new Date().getFullYear();
+let calMonth = new Date().getMonth();
+let selectedCalDay = null;
+
+function calNav(dir) {
+  calMonth += dir;
+  if (calMonth > 11) { calMonth = 0; calYear++; }
+  if (calMonth < 0) { calMonth = 11; calYear--; }
+  selectedCalDay = null;
+  document.getElementById('calDayDetail').style.display = 'none';
+  renderCalendar();
+}
+
+const CAL_MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+
+function renderCalendar() {
+  const titleEl = document.getElementById('calMonthTitle');
+  if (titleEl) titleEl.textContent = `${CAL_MONTHS[calMonth]} ${calYear}`;
+
+  const log = getDailyLog();
+  const grid = document.getElementById('calGrid');
+  if (!grid) return;
+
+  const firstDay = new Date(calYear, calMonth, 1).getDay();
+  const daysInMonth = new Date(calYear, calMonth + 1, 0).getDate();
+  const today = new Date();
+  const todayStr = `${today.getFullYear()}-${String(today.getMonth()+1).padStart(2,'0')}-${String(today.getDate()).padStart(2,'0')}`;
+
+  // Max purple for scaling bar heights
+  let maxP = 1;
+  for (let d = 1; d <= daysInMonth; d++) {
+    const k = `${calYear}-${String(calMonth+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+    if (log[k] && log[k].purple > maxP) maxP = log[k].purple;
+  }
+
+  let html = '';
+
+  // Empty cells before first day
+  for (let i = 0; i < firstDay; i++) {
+    html += '<div class="cal-cell empty-day"></div>';
+  }
+
+  for (let d = 1; d <= daysInMonth; d++) {
+    const k = `${calYear}-${String(calMonth+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+    const dayData = log[k] || { purple:0, red:0, flowers:0 };
+    const isToday = k === todayStr;
+    const hasData = dayData.purple > 0 || dayData.red > 0 || dayData.flowers > 0;
+    const isSelected = selectedCalDay === k;
+
+    let classes = 'cal-cell';
+    if (isToday) classes += ' today';
+    if (hasData) classes += ' has-data';
+    if (isSelected) classes += ' selected';
+
+    // Mini bar heights
+    const ph = hasData ? Math.max(4, Math.round((dayData.purple / maxP) * 18)) : 0;
+    const rh = hasData && dayData.red > 0 ? Math.max(3, Math.round((dayData.red / maxP) * 18)) : 0;
+
+    const barsHtml = hasData ? `
+      <div class="cal-star-bar">
+        ${ph > 0 ? `<div class="cal-bar-seg" style="height:${ph}px;width:7px;background:linear-gradient(to top,rgba(155,89,245,0.5),#bf7fff)"></div>` : ''}
+        ${rh > 0 ? `<div class="cal-bar-seg" style="height:${rh}px;width:7px;background:linear-gradient(to top,rgba(255,85,85,0.4),#ff7777)"></div>` : ''}
+      </div>` : '<div style="height:22px"></div>';
+
+    const flowerHtml = dayData.flowers > 0 ? `<div class="cal-flower-row">${'🌸'.repeat(Math.min(dayData.flowers,3))}${dayData.flowers>3?'+':''}</div>` : '';
+    const countHtml = dayData.purple > 0 ? `<div class="cal-purple-count">⭐${dayData.purple}</div>` : '';
+
+    html += `<div class="${classes}" onclick="selectCalDay('${k}', ${d})">
+      <div class="cal-day-num">${d}</div>
+      ${barsHtml}
+      ${flowerHtml}
+      ${countHtml}
+    </div>`;
+  }
+
+  grid.innerHTML = html;
+}
+
+function selectCalDay(k, d) {
+  selectedCalDay = k;
+  renderCalendar();
+
+  const log = getDailyLog();
+  const data = log[k] || null;
+  const detail = document.getElementById('calDayDetail');
+  if (!detail) return;
+
+  const dateObj = new Date(calYear, calMonth, d);
+  const dateStr = dateObj.toLocaleDateString('en-US', { weekday:'long', month:'long', day:'numeric', year:'numeric' });
+
+  if (!data || (data.purple === 0 && data.red === 0 && data.flowers === 0)) {
+    detail.style.display = 'block';
+    detail.innerHTML = `
+      <div class="cal-detail-title">${dateStr} <button onclick="document.getElementById('calDayDetail').style.display='none';selectedCalDay=null;renderCalendar()" style="background:none;border:none;color:var(--muted);cursor:pointer;font-size:1.1rem">✕</button></div>
+      <div class="cal-no-data">🌱 No activity logged on this day.</div>`;
+    return;
+  }
+
+  const garden = getGardenData();
+  // Estimate flowers grown this day using garden flower timestamps
+  const startOfDay = new Date(calYear, calMonth, d, 0,0,0).getTime();
+  const endOfDay = new Date(calYear, calMonth, d, 23,59,59).getTime();
+  const dayFlowers = garden.flowers.filter(f => f.ts >= startOfDay && f.ts <= endOfDay);
+
+  detail.style.display = 'block';
+  detail.innerHTML = `
+    <div class="cal-detail-title">${dateStr}
+      <button onclick="document.getElementById('calDayDetail').style.display='none';selectedCalDay=null;renderCalendar()" style="background:none;border:none;color:var(--muted);cursor:pointer;font-size:1.1rem">✕</button>
+    </div>
+    <div class="cal-detail-row">
+      <span class="cal-detail-key">⭐ Purple Stars Earned</span>
+      <span class="cal-detail-val" style="color:#bf7fff">${data.purple}</span>
+    </div>
+    <div class="cal-detail-row">
+      <span class="cal-detail-key">🔴 Red Stars Earned</span>
+      <span class="cal-detail-val" style="color:#ff9999">${data.red}</span>
+    </div>
+    <div class="cal-detail-row">
+      <span class="cal-detail-key">🌸 Flowers Grown</span>
+      <span class="cal-detail-val" style="color:#f54cc8">${data.flowers}${dayFlowers.length > 0 ? ' — ' + dayFlowers.map(f=>f.emoji).join('') : ''}</span>
+    </div>
+    <div class="cal-detail-row">
+      <span class="cal-detail-key">📊 Total Activity</span>
+      <span class="cal-detail-val" style="color:#4cf5e8">${data.purple + data.red} stars</span>
+    </div>
+  `;
+}
+
+function renderStatsAndCalendar() {
+  renderStats();
+  renderCalendar();
+}
+
+
+// ─── ACHIEVEMENTS SYSTEM ──────────────────────────────────────
+function achKey(idx) { return `aleveluplog_ach_p${idx}`; }
+
+function getAchData() {
+  try { return JSON.parse(localStorage.getItem(achKey(getActiveProfileIndex()))) || {}; }
+  catch { return {}; }
+}
+function saveAchData(d) {
+  localStorage.setItem(achKey(getActiveProfileIndex()), JSON.stringify(d));
+}
+
+// ─── ACHIEVEMENT DEFINITIONS ───────────────────────────────────
+// rarity: common | uncommon | rare | above-average | epic | ultra-rare | legendary
+const ACHIEVEMENTS = [
+  {
+    id: 'first_entry',
+    icon: '📋',
+    name: 'The First Entry',
+    desc: 'Check in for the very first time. Every legend starts with a single step.',
+    rarity: 'common',
+    rarityLabel: 'Common',
+    color: '#a0a0b8',
+    glow: 'rgba(160,160,184,0.25)',
+    bg: 'rgba(160,160,184,0.06)',
+  },
+  {
+    id: 'planted',
+    icon: '🌱',
+    name: 'Planted',
+    desc: 'Exchange your stars for a flower for the very first time. Your garden begins.',
+    rarity: 'above-average',
+    rarityLabel: 'Above Average',
+    color: '#4cefa0',
+    glow: 'rgba(76,239,160,0.3)',
+    bg: 'rgba(76,239,160,0.07)',
+  },
+  {
+    id: 'lucky_garden',
+    icon: '🌸',
+    name: 'Lucky Garden',
+    desc: 'A Cherry Blossom bloomed in your garden. Beauty finds those who persist.',
+    rarity: 'ultra-rare',
+    rarityLabel: 'Ultra Rare',
+    color: '#f54cc8',
+    glow: 'rgba(245,76,200,0.45)',
+    bg: 'rgba(245,76,200,0.08)',
+  },
+  {
+    id: 'star_collector',
+    icon: '⭐',
+    name: 'Star Collector',
+    desc: 'Accumulate 50 purple stars total. Consistency is your superpower.',
+    rarity: 'uncommon',
+    rarityLabel: 'Uncommon',
+    color: '#c49dff',
+    glow: 'rgba(196,157,255,0.3)',
+    bg: 'rgba(196,157,255,0.06)',
+  },
+  {
+    id: 'full_day',
+    icon: '🌟',
+    name: 'Perfect Day',
+    desc: 'Complete all 4 daily time-of-day categories (Morning, Afternoon, Evening, Night) in one day.',
+    rarity: 'rare',
+    rarityLabel: 'Rare',
+    color: '#4cf5e8',
+    glow: 'rgba(76,245,232,0.3)',
+    bg: 'rgba(76,245,232,0.07)',
+  },
+  {
+    id: 'garden_5',
+    icon: '🌺',
+    name: 'Blooming Garden',
+    desc: 'Grow 5 flowers in your garden. Your dedication is blossoming.',
+    rarity: 'rare',
+    rarityLabel: 'Rare',
+    color: '#f5832e',
+    glow: 'rgba(245,130,46,0.3)',
+    bg: 'rgba(245,130,46,0.06)',
+  },
+  {
+    id: 'streak_7',
+    icon: '🔥',
+    name: 'Week Warrior',
+    desc: 'Log at least one task every day for 7 consecutive days.',
+    rarity: 'epic',
+    rarityLabel: 'Epic',
+    color: '#ff8c42',
+    glow: 'rgba(255,140,66,0.4)',
+    bg: 'rgba(255,140,66,0.07)',
+  },
+  {
+    id: 'oral_care_10',
+    icon: '🪥',
+    name: 'Smile Champion',
+    desc: 'Complete the Oral Care Routine task 10 times. Your smile is your best feature.',
+    rarity: 'uncommon',
+    rarityLabel: 'Uncommon',
+    color: '#c49dff',
+    glow: 'rgba(196,157,255,0.3)',
+    bg: 'rgba(196,157,255,0.06)',
+  },
+  {
+    id: 'night_owl',
+    icon: '🌙',
+    name: 'Night Owl',
+    desc: 'Complete all 3 Night tasks in a single night.',
+    rarity: 'uncommon',
+    rarityLabel: 'Uncommon',
+    color: '#6b8cff',
+    glow: 'rgba(107,140,255,0.3)',
+    bg: 'rgba(107,140,255,0.06)',
+  },
+  {
+    id: 'garden_rose',
+    icon: '🌹',
+    name: 'The Rose',
+    desc: 'Grow a Rose in your garden. Rare beauty earned through discipline.',
+    rarity: 'rare',
+    rarityLabel: 'Rare',
+    color: '#ff6b8a',
+    glow: 'rgba(255,107,138,0.35)',
+    bg: 'rgba(255,107,138,0.07)',
+  },
+  {
+    id: 'stars_100',
+    icon: '💫',
+    name: 'Century of Stars',
+    desc: 'Earn 100 total purple stars. You are building something extraordinary.',
+    rarity: 'epic',
+    rarityLabel: 'Epic',
+    color: '#f5c542',
+    glow: 'rgba(245,197,66,0.4)',
+    bg: 'rgba(245,197,66,0.08)',
+  },
+  {
+    id: 'full_week',
+    icon: '📅',
+    name: 'Weekly Sweep',
+    desc: 'Complete all 5 weekly tasks in a single week.',
+    rarity: 'epic',
+    rarityLabel: 'Epic',
+    color: '#f5c542',
+    glow: 'rgba(245,197,66,0.35)',
+    bg: 'rgba(245,197,66,0.07)',
+  },
+  {
+    id: 'garden_10',
+    icon: '🌻',
+    name: 'Garden of Eden',
+    desc: 'Grow 10 flowers in your garden. Your habits have created something beautiful.',
+    rarity: 'legendary',
+    rarityLabel: '✨ Legendary',
+    color: '#ffe066',
+    glow: 'rgba(255,224,102,0.5)',
+    bg: 'rgba(255,224,102,0.09)',
+  },
+];
+
+let achFilter = 'all';
+
+function setAchFilter(f, btn) {
+  achFilter = f;
+  document.querySelectorAll('.ach-filter-btn').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  renderAchievements();
+}
+
+function checkAchievements(context) {
+  // context: { firstEntry, firstFlower, cherryBlossom, roseBlossom, totalPurple, allDayPeriods, gardenCount, consecutiveDays, oralCareCount, allNight, allWeekly }
+  const data = getAchData();
+  const unlocked = [];
+
+  function tryUnlock(id) {
+    if (!data[id]) {
+      data[id] = { unlocked: true, date: new Date().toISOString() };
+      unlocked.push(id);
+    }
+  }
+
+  if (context.firstEntry) tryUnlock('first_entry');
+  if (context.firstFlower) tryUnlock('planted');
+  if (context.cherryBlossom) tryUnlock('lucky_garden');
+  if (context.roseBlossom) tryUnlock('garden_rose');
+  if (context.totalPurple >= 50) tryUnlock('star_collector');
+  if (context.totalPurple >= 100) tryUnlock('stars_100');
+  if (context.allDayPeriods) tryUnlock('full_day');
+  if (context.gardenCount >= 5) tryUnlock('garden_5');
+  if (context.gardenCount >= 10) tryUnlock('garden_10');
+  if (context.consecutiveDays >= 7) tryUnlock('streak_7');
+  if (context.oralCareCount >= 10) tryUnlock('oral_care_10');
+  if (context.allNight) tryUnlock('night_owl');
+  if (context.allWeekly) tryUnlock('full_week');
+
+  if (unlocked.length > 0) {
+    saveAchData(data);
+    // Show trophy popup(s) in sequence
+    unlocked.forEach((id, i) => {
+      setTimeout(() => showTrophyPopup(id), i * 3600);
+    });
+    setTimeout(renderAchievements, 200);
+  }
+}
+
+function buildAchievementContext() {
+  const log = getDailyLog();
+  const garden = getGardenData();
+  const s = allStars();
+
+  // First entry check
+  const anyState = Object.values(state).some(v => v && v.status && v.status !== 'pending');
+  const firstEntry = anyState;
+
+  // First flower
+  const firstFlower = garden.flowers.length >= 1;
+
+  // Cherry blossom
+  const cherryBlossom = garden.flowers.some(f => f.name === 'Cherry Blossom');
+
+  // Rose
+  const roseBlossom = garden.flowers.some(f => f.name === 'Rose');
+
+  // All 4 time periods completed today
+  const todayK = getPeriodKey();
+  const periodsDone = ['morning','afternoon','evening','night'].every(period => {
+    return TASKS.filter(t => t.period === period)
+      .some(t => {
+        const ts = getTaskState(t);
+        return ts.status !== 'pending';
+      });
+  });
+
+  // All 3 night tasks
+  const allNight = TASKS.filter(t => t.period === 'night')
+    .every(t => getTaskState(t).status !== 'pending');
+
+  // All 5 weekly tasks
+  const allWeekly = TASKS.filter(t => t.period === 'weekly')
+    .every(t => getTaskState(t).status !== 'pending');
+
+  // Oral care completion count (both m1 and n1 across all days)
+  let oralCareCount = 0;
+  Object.keys(state).forEach(k => {
+    if ((k.startsWith('m1_') || k.startsWith('n1_')) && state[k] && state[k].status !== 'pending') {
+      oralCareCount++;
+    }
+  });
+
+  // Consecutive days (from daily log)
+  let consecutiveDays = 0;
+  const today = new Date();
+  for (let i = 0; i < 365; i++) {
+    const d = new Date(today);
+    d.setDate(d.getDate() - i);
+    const k = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+    if (log[k] && (log[k].purple > 0 || log[k].red > 0)) {
+      consecutiveDays++;
+    } else break;
+  }
+
+  return {
+    firstEntry,
+    firstFlower,
+    cherryBlossom,
+    roseBlossom,
+    totalPurple: s.purple,
+    allDayPeriods: periodsDone,
+    gardenCount: garden.flowers.length,
+    consecutiveDays,
+    oralCareCount,
+    allNight,
+    allWeekly,
+  };
+}
+
+function showTrophyPopup(achId) {
+  const ach = ACHIEVEMENTS.find(a => a.id === achId);
+  if (!ach) return;
+
+  const overlay = document.createElement('div');
+  overlay.className = 'trophy-popup-overlay';
+
+  const isUltra = ach.rarity === 'ultra-rare' || ach.rarity === 'legendary';
+
+  // Particles for ultra/legendary
+  let particlesHTML = '';
+  if (isUltra) {
+    const colors = ['#f54cc8','#c49dff','#4cf5e8','#f5c542','#fff'];
+    particlesHTML = '<div class="particle-burst">' +
+      Array.from({length: 16}, (_, i) => {
+        const angle = (i / 16) * 360;
+        const dist = 80 + Math.random() * 60;
+        const tx = Math.cos(angle * Math.PI/180) * dist + 'px';
+        const ty = Math.sin(angle * Math.PI/180) * dist + 'px';
+        const color = colors[i % colors.length];
+        return `<div class="particle" style="background:${color};--tx:${tx};--ty:${ty};animation-delay:${i*0.04}s;left:${Math.random()*20-10}px;top:${Math.random()*20-10}px"></div>`;
+      }).join('') + '</div>';
+  }
+
+  overlay.innerHTML = `
+    <div class="trophy-popup-card" style="--tc:${ach.color};--ts:${ach.glow}">
+      ${particlesHTML}
+      <div class="tp-unlock-label">🔓 Achievement Unlocked!</div>
+      <div class="tp-icon">${ach.icon}</div>
+      <div class="tp-name">${ach.name}</div>
+      <div class="tp-desc">${ach.desc}</div>
+      <div class="tp-rarity">${ach.rarityLabel}</div>
+    </div>`;
+
+  document.body.appendChild(overlay);
+  setTimeout(() => { if (overlay.parentNode) overlay.parentNode.removeChild(overlay); }, 3600);
+}
+
+function renderAchievements() {
+  const panel = document.getElementById('tab-achievements');
+  if (!panel) return;
+
+  const data = getAchData();
+  const total = ACHIEVEMENTS.length;
+  const unlockedCount = ACHIEVEMENTS.filter(a => data[a.id]).length;
+
+  const badge = document.getElementById('achUnlockedBadge');
+  if (badge) badge.textContent = `${unlockedCount} / ${total} Unlocked`;
+
+  const grid = document.getElementById('achGrid');
+  if (!grid) return;
+
+  const filtered = ACHIEVEMENTS.filter(a => {
+    if (achFilter === 'unlocked') return !!data[a.id];
+    if (achFilter === 'locked') return !data[a.id];
+    return true;
+  });
+
+  if (filtered.length === 0) {
+    grid.innerHTML = `<div style="grid-column:1/-1;text-align:center;padding:40px;color:var(--muted);font-size:0.9rem">
+      <div style="font-size:2.5rem;margin-bottom:10px">${achFilter === 'locked' ? '🔓' : '🏆'}</div>
+      ${achFilter === 'unlocked' ? 'No achievements unlocked yet.<br>Start checking in to earn trophies!' : 'All achievements are unlocked! 🎉'}
+    </div>`;
+    return;
+  }
+
+  // Sort: unlocked first (by date), then locked
+  filtered.sort((a, b) => {
+    const ua = data[a.id], ub = data[b.id];
+    if (ua && !ub) return -1;
+    if (!ua && ub) return 1;
+    if (ua && ub) return new Date(ua.date) - new Date(ub.date);
+    return 0;
+  });
+
+  const rarityOrder = { legendary:0, 'ultra-rare':1, epic:2, rare:3, 'above-average':4, uncommon:5, common:6 };
+  filtered.sort((a, b) => {
+    const ua = data[a.id], ub = data[b.id];
+    if (ua && !ub) return -1;
+    if (!ua && ub) return 1;
+    return 0;
+  });
+
+  const now = new Date();
+  const isNew = (iso) => {
+    if (!iso) return false;
+    return (now - new Date(iso)) < 86400000 * 2;
+  };
+
+  grid.innerHTML = filtered.map(ach => {
+    const entry = data[ach.id];
+    const unlocked = !!entry;
+    const newBadge = unlocked && isNew(entry?.date) ? '<div class="ach-new-badge">NEW</div>' : '';
+    const lockIcon = !unlocked ? '<div class="ach-lock-icon">🔒</div>' : '';
+    const dateStr = entry?.date
+      ? `Unlocked ${new Date(entry.date).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})}`
+      : 'Not yet unlocked';
+
+    return `<div class="ach-card ${unlocked ? 'unlocked' : 'locked'}" style="--rarity-color:${ach.color};--rarity-glow:${ach.glow};--rarity-bg:${ach.bg}">
+      ${newBadge}
+      ${lockIcon}
+      <div class="ach-icon-wrap">${unlocked ? ach.icon : '❓'}</div>
+      <div class="ach-body">
+        <div class="ach-name">${unlocked ? ach.name : '???'}</div>
+        <div class="ach-desc">${unlocked ? ach.desc : 'Keep going to unlock this achievement...'}</div>
+        <div class="ach-footer">
+          <div class="ach-rarity-badge">${ach.rarityLabel}</div>
+          <div class="ach-date">${dateStr}</div>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ─── PROFILE RENDERING & SWITCHING ────────────────────────────
+const PROFILE_COLORS = ['#9b59f5','#f54cc8','#4cf5e8','#f5832e','#4cefa0'];
+const PROFILE_AVATARS = ['①','②','③','④','⑤'];
+
+function renderProfileBar() {
+  const meta = getProfilesMeta();
+  const bar = document.getElementById('profileBar');
+  if (!bar) return;
+
+  // Remove old chips (keep label and display)
+  bar.querySelectorAll('.profile-chip').forEach(c => c.remove());
+
+  const label = bar.querySelector('.profile-bar-label');
+  const display = document.getElementById('activeProfileDisplay');
+
+  for (let i = 0; i < NUM_PROFILES; i++) {
+    const chip = document.createElement('div');
+    chip.className = 'profile-chip' + (i === meta.active ? ' active' : '');
+    chip.style.setProperty('--pc', PROFILE_COLORS[i]);
+    if (i === meta.active) chip.style.borderColor = PROFILE_COLORS[i];
+    chip.innerHTML = `
+      <div class="profile-avatar" style="${i === meta.active ? `background:${PROFILE_COLORS[i]}` : ''}">${PROFILE_AVATARS[i]}</div>
+      <span>${meta.names[i]}</span>
+      <button class="profile-edit-btn" onclick="openProfileNameModal(${i},event)" title="Rename">✏️</button>
+    `;
+    chip.addEventListener('click', (e) => {
+      if (e.target.classList.contains('profile-edit-btn') || e.target.closest('.profile-edit-btn')) return;
+      switchProfile(i);
+    });
+    label.insertAdjacentElement('afterend', chip);
+    // Re-insert in order
+    if (i > 0) {
+      const prev = bar.querySelectorAll('.profile-chip')[i-1];
+      if (prev) prev.insertAdjacentElement('afterend', chip);
+    }
+  }
+  if (display) {
+    display.innerHTML = `<span>Active:</span> ${meta.names[meta.active]}`;
+  }
+}
+
+function switchProfile(idx) {
+  setActiveProfileIndex(idx);
+  state = loadState();
+  renderProfileBar();
+  renderAll();
+  renderGarden();
+  renderAchievements();
+}
+
+let _editingProfileIdx = null;
+function openProfileNameModal(idx, e) {
+  if (e) e.stopPropagation();
+  _editingProfileIdx = idx;
+  const meta = getProfilesMeta();
+  const input = document.getElementById('profileNameInput');
+  const title = document.getElementById('pnTitle');
+  const sub = document.getElementById('pnSub');
+  title.textContent = `Rename ${meta.names[idx]}`;
+  sub.textContent = `Profile ${idx + 1} — Enter a custom name (max 18 chars)`;
+  input.value = meta.names[idx].startsWith('User ') ? '' : meta.names[idx];
+  input.placeholder = `User ${idx + 1}`;
+  document.getElementById('profileNameOverlay').style.display = 'flex';
+  setTimeout(() => input.focus(), 100);
+}
+function closeProfileNameModal() {
+  document.getElementById('profileNameOverlay').style.display = 'none';
+  _editingProfileIdx = null;
+}
+function saveProfileName() {
+  if (_editingProfileIdx === null) return;
+  const input = document.getElementById('profileNameInput');
+  const name = input.value.trim() || `User ${_editingProfileIdx + 1}`;
+  const meta = getProfilesMeta();
+  meta.names[_editingProfileIdx] = name;
+  saveProfilesMeta(meta);
+  closeProfileNameModal();
+  renderProfileBar();
+  renderAll();
+}
+// Allow Enter key to save
+document.addEventListener('keydown', function(e) {
+  if (e.key === 'Enter' && document.getElementById('profileNameOverlay').style.display === 'flex') {
+    saveProfileName();
+  }
+  if (e.key === 'Escape' && document.getElementById('profileNameOverlay').style.display === 'flex') {
+    closeProfileNameModal();
+  }
+});
+
+// ─── RESET ─────────────────────────────────────────────────────
+function openResetModal() {
+  const meta = getProfilesMeta();
+  const name = meta.names[meta.active];
+  const t = document.getElementById('resetModalTitle');
+  const b = document.getElementById('resetModalBody');
+  if (t) t.textContent = `Reset ${name}'s Data?`;
+  if (b) b.textContent = `Are you sure you want to reset all logs and data for ${name}? Other profiles will not be affected.`;
+  document.getElementById('resetModalOverlay').style.display = 'flex';
+}
+function closeResetModal() {
+  document.getElementById('resetModalOverlay').style.display = 'none';
+}
+function confirmReset() {
+  // Clear active profile data only
+  const idx = getActiveProfileIndex();
+  localStorage.removeItem(profileStoreKey(idx));
+  localStorage.removeItem(profileGardenKey(idx));
+  localStorage.removeItem(dailyLogKey(idx));
+  localStorage.removeItem(achKey(idx));
+  state = {};
+  closeResetModal();
+  // Flash success
+  const popup = document.getElementById('rewardPopup');
+  popup.innerHTML = `<div class="reward-burst fail" style="border-color:rgba(255,85,85,0.6);box-shadow:0 0 60px rgba(255,85,85,0.25)">
+    <div class="reward-stars-big">🗑️</div>
+    <div class="reward-text fail">All data has been reset.</div>
+    <div style="font-size:0.78rem;color:var(--muted);margin-top:6px">Starting fresh — you've got this! 💪</div>
+  </div>`;
+  popup.style.display = 'flex';
+  setTimeout(() => { popup.style.display = 'none'; popup.innerHTML = ''; }, 2500);
+  renderAll();
+  renderGarden();
+  renderProfileBar();
+}
+
+// ─── INIT ───────────────────────────────────────────────────────
+renderProfileBar();
+renderAll();
+renderGarden();
+renderStatsAndCalendar();
+renderAchievements();
+</script>
+
+<!-- RESET CONFIRM MODAL -->
+<div id="resetModalOverlay" class="reset-modal-overlay" style="display:none">
+  <div class="reset-modal">
+    <div class="reset-modal-icon">⚠️</div>
+    <div class="reset-modal-title" id="resetModalTitle">Reset All Data?</div>
+    <div class="reset-modal-body" id="resetModalBody">Are you sure you want to reset all logs and data?</div>
+    <div class="reset-modal-warning">
+      This will permanently erase:<br>
+      <strong>⭐ Purple Stars &nbsp;·&nbsp; 🔴 Red Stars</strong><br>
+      All daily, weekly, monthly &amp; yearly task logs<br>
+      Today's progress &amp; completion records<br>
+      🌸 Garden flowers &amp; star exchange history
+    </div>
+    <div class="reset-modal-actions">
+      <button class="reset-btn-confirm" onclick="confirmReset()">🗑️ Yes, Reset Everything</button>
+      <button class="reset-btn-cancel" onclick="closeResetModal()">✅ No, Keep My Data</button>
+    </div>
+  </div>
+</div>
+
+<!-- PROFILE NAME MODAL -->
+<div id="profileNameOverlay" class="profile-name-overlay" style="display:none">
+  <div class="profile-name-modal">
+    <div class="pn-icon">✏️</div>
+    <div class="pn-title" id="pnTitle">Rename Profile</div>
+    <div class="pn-sub" id="pnSub">Enter a custom name for this profile</div>
+    <input class="profile-name-input" id="profileNameInput" type="text" maxlength="18" placeholder="Enter name…" />
+    <div class="profile-name-actions">
+      <button class="pn-btn-save" onclick="saveProfileName()">💾 Save Name</button>
+      <button class="pn-btn-cancel" onclick="closeProfileNameModal()">Cancel</button>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>
